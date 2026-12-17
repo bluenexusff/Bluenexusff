@@ -493,7 +493,7 @@
                 <input
                     type="email"
                     id="adminEmailInput"
-                    value="arayjosu00@gmail.com"
+                    autocomplete="username"
                     placeholder="Correo de administrador"
                     required
                     class="w-full max-w-sm px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white"
@@ -501,6 +501,7 @@
                 <input
                     type="password"
                     id="adminPasswordInput"
+                    autocomplete="current-password"
                     placeholder="Contraseña"
                     required
                     class="w-full max-w-sm px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white"
@@ -608,14 +609,16 @@
             if (!auth) return;
             adminAuthError.textContent = '';
 
-            const email = (adminEmailInput?.value || '').trim();
+            const email = (adminEmailInput?.value || '').trim().toLowerCase();
             const password = adminPasswordInput?.value || '';
 
             try {
                 const cred = await signInWithEmailAndPassword(auth, email, password);
-                if (cred.user.email !== ADMIN_EMAIL) {
+                if ((cred.user.email || '').toLowerCase() !== ADMIN_EMAIL) {
                     await signOut(auth);
                     adminAuthError.textContent = 'Esta cuenta no tiene permisos de administrador.';
+                } else {
+                    adminPasswordInput.value = '';
                 }
             } catch {
                 adminAuthError.textContent = 'Correo o contraseña incorrectos.';
@@ -660,7 +663,7 @@
                     }
 
                     currentUser = user;
-                    isAdminAuthenticated = Boolean(!user.isAnonymous && user.email === ADMIN_EMAIL);
+                    isAdminAuthenticated = Boolean(!user.isAnonymous && (user.email || '').toLowerCase() === ADMIN_EMAIL);
                     setAdminLocked(!isAdminAuthenticated);
 
                     if (user.isAnonymous) {
