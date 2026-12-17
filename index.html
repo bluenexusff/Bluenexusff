@@ -469,7 +469,7 @@
     <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-3 sm:p-5">
         <div class="w-full max-w-5xl h-[88vh] max-h-[760px] bg-nexus-card rounded-2xl border border-nexus-cyan/60 shadow-[0_0_40px_rgba(0,210,255,0.2)] flex flex-col overflow-hidden">
             <!-- Header Admin -->
-            <div class="p-4 bg-nexus-dark border-b border-nexus-cyan/30 flex items-center justify-between">
+            <div class="p-4 bg-nexus-dark border-b border-nexus-cyan/30 flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5">
                     <i class="fa-solid fa-user-shield text-nexus-cyan text-xl"></i>
                     <div>
@@ -477,13 +477,45 @@
                         <p class="text-[11px] text-slate-400">Gestión de pedidos y conversaciones en tiempo real</p>
                     </div>
                 </div>
-                <button onclick="closeAdminModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
+                <div class="flex items-center gap-2">
+                    <button type="button" id="adminLogoutBtn" class="hidden px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 transition">
+                        Cerrar sesión
+                    </button>
+                    <button onclick="closeAdminModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
             </div>
 
+            <!-- Login Admin -->
+            <form id="adminLoginGate" class="flex-1 flex flex-col items-center justify-center p-6 gap-3 bg-nexus-dark/70">
+                <h5 class="font-gamer text-sm font-bold text-cyan-300">Acceso Administrador</h5>
+                <input
+                    type="email"
+                    id="adminEmailInput"
+                    value="arayjosu00@gmail.com"
+                    placeholder="Correo de administrador"
+                    required
+                    class="w-full max-w-sm px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white"
+                />
+                <input
+                    type="password"
+                    id="adminPasswordInput"
+                    placeholder="Contraseña"
+                    required
+                    class="w-full max-w-sm px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white"
+                />
+                <button
+                    type="submit"
+                    class="w-full max-w-sm py-2 rounded-lg bg-cyan-500 text-slate-950 font-bold text-sm"
+                >
+                    Entrar al panel
+                </button>
+                <p id="adminAuthError" class="text-xs text-rose-400 min-h-[1rem]"></p>
+            </form>
+
             <!-- Contenido Admin (Split View) -->
-            <div class="flex-1 grid grid-cols-1 md:grid-cols-12 min-h-0">
+            <div id="adminContent" class="hidden flex-1 grid grid-cols-1 md:grid-cols-12 min-h-0">
                 <!-- Lista de Clientes / Pedidos -->
                 <div class="md:col-span-5 border-b md:border-b-0 md:border-r border-nexus-cyan/20 flex flex-col min-h-0 bg-nexus-dark/40">
                     <div class="p-3 border-b border-nexus-metal flex items-center justify-between">
@@ -514,10 +546,10 @@
         </div>
     </div>
 
-       <!-- ==================== FIREBASE & APP LOGIC ==================== -->
+    <!-- ==================== FIREBASE & APP LOGIC ==================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getAuth, signInAnonymously, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getDatabase, ref, push, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
         // 1. Configuración de Paquetes
@@ -541,6 +573,7 @@
             measurementId: "G-2C85178JF0"
         };
 
+        const ADMIN_EMAIL = "arayjosu00@gmail.com";
         const DB_ROOT = 'bluenexusff';
 
         let selectedPackage = packagesData[0];
@@ -548,6 +581,7 @@
         let app, db, auth;
         let currentUser = null;
         let userId = null;
+        let isAdminAuthenticated = false;
 
         let isFirebaseActive = false;
         let localMessages = [];
@@ -556,17 +590,97 @@
         let allOrdersCache = [];
         let welcomeSent = false;
 
+        const adminLoginGate = document.getElementById('adminLoginGate');
+        const adminContent = document.getElementById('adminContent');
+        const adminEmailInput = document.getElementById('adminEmailInput');
+        const adminPasswordInput = document.getElementById('adminPasswordInput');
+        const adminAuthError = document.getElementById('adminAuthError');
+        const adminLogoutBtn = document.getElementById('adminLogoutBtn');
+
+        function setAdminLocked(locked) {
+            adminLoginGate?.classList.toggle('hidden', !locked);
+            adminContent?.classList.toggle('hidden', locked);
+            adminLogoutBtn?.classList.toggle('hidden', locked);
+        }
+
+        adminLoginGate?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!auth) return;
+            adminAuthError.textContent = '';
+
+            const email = (adminEmailInput?.value || '').trim();
+            const password = adminPasswordInput?.value || '';
+
+            try {
+                const cred = await signInWithEmailAndPassword(auth, email, password);
+                if (cred.user.email !== ADMIN_EMAIL) {
+                    await signOut(auth);
+                    adminAuthError.textContent = 'Esta cuenta no tiene permisos de administrador.';
+                }
+            } catch {
+                adminAuthError.textContent = 'Correo o contraseña incorrectos.';
+            }
+        });
+
+        adminLogoutBtn?.addEventListener('click', async () => {
+            if (!auth) return;
+            await signOut(auth);
+            const cred = await signInAnonymously(auth).catch(() => null);
+            if (cred?.user) {
+                currentUser = cred.user;
+                userId = cred.user.uid;
+                document.getElementById('sessionIdDisplay').textContent = userId.slice(0, 8);
+            }
+            showToast('Sesión de administrador cerrada');
+        });
+
         async function initFirebase() {
             try {
                 app = initializeApp(firebaseConfig);
+                window.nexusApp = app;
                 db = getDatabase(app);
                 auth = getAuth(app);
+                isFirebaseActive = true;
+
+                onAuthStateChanged(auth, async (user) => {
+                    if (!user) {
+                        isAdminAuthenticated = false;
+                        setAdminLocked(true);
+                        adminSelectedSessionId = null;
+                        renderAdminView();
+                        try {
+                            const cred = await signInAnonymously(auth);
+                            currentUser = cred.user;
+                            userId = cred.user.uid;
+                            document.getElementById('sessionIdDisplay').textContent = userId.slice(0, 8);
+                        } catch (err) {
+                            console.warn('Error restaurando sesión anónima:', err.message);
+                        }
+                        return;
+                    }
+
+                    currentUser = user;
+                    isAdminAuthenticated = Boolean(!user.isAnonymous && user.email === ADMIN_EMAIL);
+                    setAdminLocked(!isAdminAuthenticated);
+
+                    if (user.isAnonymous) {
+                        userId = user.uid;
+                        document.getElementById('sessionIdDisplay').textContent = userId.slice(0, 8);
+                    }
+
+                    if (isAdminAuthenticated) {
+                        renderAdminView();
+                    } else {
+                        adminSelectedSessionId = null;
+                        document.getElementById('adminConversationsList').innerHTML = '';
+                        document.getElementById('adminMessages').innerHTML = '';
+                        document.getElementById('adminCount').textContent = '0';
+                    }
+                });
 
                 const cred = await signInAnonymously(auth);
                 currentUser = cred.user;
                 userId = currentUser.uid;
-                isFirebaseActive = true;
-
                 document.getElementById('sessionIdDisplay').textContent = userId.slice(0, 8);
                 subscribeToRealtimeData();
             } catch (err) {
@@ -589,7 +703,9 @@
 
                 const myMsgs = msgs.filter(m => m.sessionId === userId);
                 renderClientMessages(myMsgs);
-                renderAdminView();
+                if (isAdminAuthenticated) {
+                    renderAdminView();
+                }
 
                 if (myMsgs.length === 0) {
                     ensureWelcomeMessage();
@@ -604,7 +720,9 @@
                 const orders = Object.entries(raw).map(([id, data]) => ({ id, ...data }));
                 orders.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
                 allOrdersCache = orders;
-                renderAdminView();
+                if (isAdminAuthenticated) {
+                    renderAdminView();
+                }
             }, (error) => {
                 console.error('Error escuchando pedidos:', error);
             });
@@ -629,7 +747,6 @@
             });
             allMessagesCache = [...localMessages];
             renderClientMessages(localMessages);
-            renderAdminView();
         }
 
         async function sendMessageInternal(targetSessionId, sender, text) {
@@ -651,7 +768,6 @@
                 localMessages.push(payload);
                 allMessagesCache = [...localMessages];
                 renderClientMessages(localMessages.filter(m => m.sessionId === userId));
-                renderAdminView();
             }
         }
 
@@ -862,6 +978,8 @@
 
         // ==================== PANEL ADMIN ====================
         function renderAdminView() {
+            if (!isAdminAuthenticated) return;
+
             const listEl = document.getElementById('adminConversationsList');
             const sessions = new Set();
             allOrdersCache.forEach(o => sessions.add(o.sessionId));
@@ -905,6 +1023,7 @@
         }
 
         window.selectAdminSession = (sid) => {
+            if (!isAdminAuthenticated) return;
             adminSelectedSessionId = sid;
             document.getElementById('adminReplyInput').disabled = false;
             document.getElementById('adminReplyBtn').disabled = false;
@@ -939,7 +1058,7 @@
 
         document.getElementById('adminReplyForm').addEventListener('submit', async (e) => {
             e.preventDefault();
-            if (!adminSelectedSessionId) return;
+            if (!isAdminAuthenticated || !adminSelectedSessionId) return;
             const input = document.getElementById('adminReplyInput');
             const text = input.value.trim();
             if (!text) return;
@@ -963,7 +1082,10 @@
             const modal = document.getElementById('adminModal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            renderAdminView();
+            setAdminLocked(!isAdminAuthenticated);
+            if (isAdminAuthenticated) {
+                renderAdminView();
+            }
         };
         window.closeAdminModal = () => {
             const modal = document.getElementById('adminModal');
