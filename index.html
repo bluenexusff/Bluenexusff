@@ -514,11 +514,11 @@
         </div>
     </div>
 
-    <!-- ==================== FIREBASE & APP LOGIC ==================== -->
+       <!-- ==================== FIREBASE & APP LOGIC ==================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, addDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getDatabase, ref, push, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
         // 1. Configuración de Paquetes
         const packagesData = [
@@ -530,45 +530,47 @@
             { id: 'pkg_5600', diamonds: 5600, bonus: 560, bs: '45100 Bs', usd: '$50.00 USD', tag: 'VIP' }
         ];
 
+        const firebaseConfig = {
+            apiKey: "AIzaSyCBOvy-WRcUTiWOAh6kUX1QpKeEWA8hswM",
+            authDomain: "bluenexusff.firebaseapp.com",
+            databaseURL: "https://bluenexusff-default-rtdb.firebaseio.com",
+            projectId: "bluenexusff",
+            storageBucket: "bluenexusff.firebasestorage.app",
+            messagingSenderId: "347053110617",
+            appId: "1:347053110617:web:9a37f70fec57db66500848",
+            measurementId: "G-2C85178JF0"
+        };
+
+        const DB_ROOT = 'bluenexusff';
+
         let selectedPackage = packagesData[0];
         let currencyMode = 'both';
         let app, db, auth;
         let currentUser = null;
         let userId = null;
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'blue-nexus-ff-default';
 
-        // Almacén en memoria para Fallback si el entorno no provee Firebase Config
         let isFirebaseActive = false;
         let localMessages = [];
         let adminSelectedSessionId = null;
         let allMessagesCache = [];
         let allOrdersCache = [];
+        let welcomeSent = false;
 
-        // Inicialización de Firebase (siguiendo estrictamente las reglas)
         async function initFirebase() {
             try {
-                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-                    const firebaseConfig = JSON.parse(__firebase_config);
-                    app = initializeApp(firebaseConfig);
-                    db = getFirestore(app);
-                    auth = getAuth(app);
+                app = initializeApp(firebaseConfig);
+                db = getDatabase(app);
+                auth = getAuth(app);
 
-                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                        const cred = await signInWithCustomToken(auth, __initial_auth_token);
-                        currentUser = cred.user;
-                    } else {
-                        const cred = await signInAnonymously(auth);
-                        currentUser = cred.user;
-                    }
-                    userId = currentUser.uid;
-                    isFirebaseActive = true;
-                    document.getElementById('sessionIdDisplay').textContent = userId.slice(0, 8);
-                    subscribeToRealtimeData();
-                } else {
-                    throw new Error('Modo local activo (sin config Firebase)');
-                }
+                const cred = await signInAnonymously(auth);
+                currentUser = cred.user;
+                userId = currentUser.uid;
+                isFirebaseActive = true;
+
+                document.getElementById('sessionIdDisplay').textContent = userId.slice(0, 8);
+                subscribeToRealtimeData();
             } catch (err) {
-                console.warn('Usando modo local de demostración:', err.message);
+                console.warn('Usando modo local de respaldo:', err.message);
                 userId = 'local_' + Math.random().toString(36).substring(2, 10);
                 document.getElementById('sessionIdDisplay').textContent = userId;
                 addLocalSystemWelcome();
@@ -576,13 +578,12 @@
         }
 
         function subscribeToRealtimeData() {
-            if (!isFirebaseActive || !currentUser) return;
+            if (!isFirebaseActive) return;
 
-            // Regla 1 & 2: Rutas públicas simples sin orderBy ni where complejos
-            const msgsCol = collection(db, 'artifacts', appId, 'public', 'data', 'messages');
-            onSnapshot(msgsCol, (snapshot) => {
-                const msgs = [];
-                snapshot.forEach(docSnap => msgs.push({ id: docSnap.id, ...docSnap.data() }));
+            const msgsRef = ref(db, `${DB_ROOT}/messages`);
+            onValue(msgsRef, (snapshot) => {
+                const raw = snapshot.val() || {};
+                const msgs = Object.entries(raw).map(([id, data]) => ({ id, ...data }));
                 msgs.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
                 allMessagesCache = msgs;
 
@@ -597,10 +598,10 @@
                 console.error('Error escuchando mensajes:', error);
             });
 
-            const ordersCol = collection(db, 'artifacts', appId, 'public', 'data', 'orders');
-            onSnapshot(ordersCol, (snapshot) => {
-                const orders = [];
-                snapshot.forEach(docSnap => orders.push({ id: docSnap.id, ...docSnap.data() }));
+            const ordersRef = ref(db, `${DB_ROOT}/orders`);
+            onValue(ordersRef, (snapshot) => {
+                const raw = snapshot.val() || {};
+                const orders = Object.entries(raw).map(([id, data]) => ({ id, ...data }));
                 orders.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
                 allOrdersCache = orders;
                 renderAdminView();
@@ -609,7 +610,6 @@
             });
         }
 
-        let welcomeSent = false;
         async function ensureWelcomeMessage() {
             if (welcomeSent) return;
             welcomeSent = true;
@@ -635,14 +635,14 @@
         async function sendMessageInternal(targetSessionId, sender, text) {
             const payload = {
                 sessionId: targetSessionId,
-                sender: sender, // 'client' | 'bot' | 'admin'
+                sender: sender,
                 text: text,
                 createdAt: Date.now()
             };
 
-            if (isFirebaseActive && currentUser) {
+            if (isFirebaseActive) {
                 try {
-                    await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'messages'), payload);
+                    await push(ref(db, `${DB_ROOT}/messages`), payload);
                 } catch (e) {
                     console.error('Error enviando mensaje:', e);
                     showToast('Error al enviar mensaje. Intenta de nuevo.', true);
@@ -793,9 +793,9 @@
             };
             orderSummary.reference = ref || 'Pendiente por enviar';
 
-            if (isFirebaseActive && currentUser) {
+            if (isFirebaseActive) {
                 try {
-                    await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'orders'), orderSummary);
+                    await push(ref(db, `${DB_ROOT}/orders`), orderSummary);
                 } catch (err) {
                     console.error('Error guardando pedido:', err);
                 }
@@ -999,7 +999,6 @@
             return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
         }
 
-        // Fondo de estrellas tecnológicas
         function initStars() {
             const canvas = document.getElementById('bgCanvas');
             const ctx = canvas.getContext('2d');
@@ -1050,7 +1049,6 @@
             draw();
         }
 
-        // Inicio
         renderPackages();
         initStars();
         initFirebase();
