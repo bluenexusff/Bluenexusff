@@ -439,6 +439,30 @@
                 </button>
             </div>
 
+            <!-- Barra de Nombre de Usuario del Cliente -->
+            <div id="clientAliasBar" class="px-4 py-2 bg-nexus-dark/80 border-b border-nexus-metal flex items-center justify-between gap-2 text-xs">
+                <span class="text-slate-400 truncate">
+                    Cliente: <strong id="clientAliasLabel" class="text-nexus-cyan">Sin nombre</strong>
+                </span>
+                <button type="button" onclick="openAliasBox()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 shrink-0 transition">
+                    Cambiar nombre
+                </button>
+            </div>
+
+            <!-- Selector de Nombre Integrado (Reemplaza prompt del navegador) -->
+            <form id="clientAliasForm" class="hidden px-4 py-2.5 bg-nexus-card border-b border-nexus-cyan/30 flex items-center gap-2">
+                <input
+                    type="text"
+                    id="clientAliasInput"
+                    maxlength="24"
+                    placeholder="Tu nombre o apodo (ej: Carlos FF)"
+                    class="flex-1 px-3 py-1.5 rounded-lg bg-nexus-dark border border-nexus-metal focus:border-nexus-cyan text-xs text-white placeholder-slate-500 outline-none"
+                />
+                <button type="submit" class="px-3 py-1.5 rounded-lg bg-nexus-cyan text-nexus-dark font-bold text-xs shrink-0">
+                    Guardar
+                </button>
+            </form>
+
             <!-- Área de Mensajes -->
             <div id="chatMessages" class="flex-1 p-4 overflow-y-auto custom-scroll space-y-3 bg-[radial-gradient(circle_at_top,rgba(0,210,255,0.06),transparent_60%)]">
                 <!-- Mensajes renderizados en tiempo real -->
@@ -551,7 +575,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getDatabase, ref, push, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+        import { getDatabase, ref, push, set, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
         // 1. Configuración de Paquetes
         const packagesData = [
@@ -576,6 +600,7 @@
 
         const ADMIN_EMAIL = "arayjosu00@gmail.com";
         const DB_ROOT = 'bluenexusff';
+        const ALIAS_STORAGE_KEY = 'bluenexus_client_alias';
 
         let selectedPackage = packagesData[0];
         let currencyMode = 'both';
@@ -583,12 +608,14 @@
         let currentUser = null;
         let userId = null;
         let isAdminAuthenticated = false;
+        let clientAlias = (localStorage.getItem(ALIAS_STORAGE_KEY) || '').trim();
 
         let isFirebaseActive = false;
         let localMessages = [];
         let adminSelectedSessionId = null;
         let allMessagesCache = [];
         let allOrdersCache = [];
+        let allProfilesCache = {};
         let welcomeSent = false;
 
         const adminLoginGate = document.getElementById('adminLoginGate');
@@ -597,6 +624,53 @@
         const adminPasswordInput = document.getElementById('adminPasswordInput');
         const adminAuthError = document.getElementById('adminAuthError');
         const adminLogoutBtn = document.getElementById('adminLogoutBtn');
+        const clientAliasForm = document.getElementById('clientAliasForm');
+        const clientAliasInput = document.getElementById('clientAliasInput');
+
+        function updateAliasUI() {
+            const label = document.getElementById('clientAliasLabel');
+            if (label) label.textContent = clientAlias || 'Sin nombre';
+        }
+
+        async function saveClientAlias(newAlias) {
+            const clean = String(newAlias || '').trim().slice(0, 24);
+            if (!clean) return false;
+            clientAlias = clean;
+            localStorage.setItem(ALIAS_STORAGE_KEY, clean);
+            updateAliasUI();
+
+            if (isFirebaseActive && userId) {
+                try {
+                    await set(ref(db, `${DB_ROOT}/users/${userId}`), {
+                        alias: clean,
+                        updatedAt: Date.now()
+                    });
+                } catch (e) {
+                    console.warn('No se pudo guardar el apodo en DB:', e.message);
+                }
+            }
+            return true;
+        }
+
+        window.openAliasBox = () => {
+            if (!clientAliasForm || !clientAliasInput) return;
+            clientAliasForm.classList.remove('hidden');
+            clientAliasForm.classList.add('flex');
+            clientAliasInput.value = clientAlias || document.getElementById('playerNick')?.value.trim() || '';
+            clientAliasInput.focus();
+        };
+
+        clientAliasForm?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const ok = await saveClientAlias(clientAliasInput.value);
+            if (!ok) {
+                showToast('Escribe un nombre válido.', true);
+                return;
+            }
+            clientAliasForm.classList.add('hidden');
+            clientAliasForm.classList.remove('flex');
+            showToast(`Nombre guardado: ${clientAlias}`);
+        });
 
         function setAdminLocked(locked) {
             adminLoginGate?.classList.toggle('hidden', !locked);
@@ -633,6 +707,7 @@
                 currentUser = cred.user;
                 userId = cred.user.uid;
                 document.getElementById('sessionIdDisplay').textContent = userId.slice(0, 8);
+                if (clientAlias) saveClientAlias(clientAlias);
             }
             showToast('Sesión de administrador cerrada');
         });
@@ -656,6 +731,7 @@
                             currentUser = cred.user;
                             userId = cred.user.uid;
                             document.getElementById('sessionIdDisplay').textContent = userId.slice(0, 8);
+                            if (clientAlias) saveClientAlias(clientAlias);
                         } catch (err) {
                             console.warn('Error restaurando sesión anónima:', err.message);
                         }
@@ -669,6 +745,7 @@
                     if (user.isAnonymous) {
                         userId = user.uid;
                         document.getElementById('sessionIdDisplay').textContent = userId.slice(0, 8);
+                        if (clientAlias) saveClientAlias(clientAlias);
                     }
 
                     if (isAdminAuthenticated) {
@@ -685,6 +762,7 @@
                 currentUser = cred.user;
                 userId = currentUser.uid;
                 document.getElementById('sessionIdDisplay').textContent = userId.slice(0, 8);
+                if (clientAlias) saveClientAlias(clientAlias);
                 subscribeToRealtimeData();
             } catch (err) {
                 console.warn('Usando modo local de respaldo:', err.message);
@@ -696,6 +774,14 @@
 
         function subscribeToRealtimeData() {
             if (!isFirebaseActive) return;
+
+            const usersRef = ref(db, `${DB_ROOT}/users`);
+            onValue(usersRef, (snapshot) => {
+                allProfilesCache = snapshot.val() || {};
+                if (isAdminAuthenticated) {
+                    renderAdminView();
+                }
+            });
 
             const msgsRef = ref(db, `${DB_ROOT}/messages`);
             onValue(msgsRef, (snapshot) => {
@@ -755,6 +841,7 @@
         async function sendMessageInternal(targetSessionId, sender, text) {
             const payload = {
                 sessionId: targetSessionId,
+                alias: sender === 'client' ? (clientAlias || 'Cliente') : null,
                 sender: sender,
                 text: text,
                 createdAt: Date.now()
@@ -864,8 +951,13 @@
                 return;
             }
 
+            if (!clientAlias && nick !== 'No indicado') {
+                saveClientAlias(nick);
+            }
+
             pendingOrder = {
                 sessionId: userId,
+                alias: clientAlias || (nick !== 'No indicado' ? nick : 'Cliente'),
                 packageName: `${selectedPackage.diamonds} + ${selectedPackage.bonus} Bono Express`,
                 priceBs: selectedPackage.bs,
                 priceUsd: selectedPackage.usd,
@@ -899,8 +991,13 @@
                 return;
             }
 
+            if (!clientAlias && nick !== 'No indicado') {
+                await saveClientAlias(nick);
+            }
+
             const orderSummary = pendingOrder || {
                 sessionId: userId,
+                alias: clientAlias || (nick !== 'No indicado' ? nick : 'Cliente'),
                 packageName: `${selectedPackage.diamonds} + ${selectedPackage.bonus} Bono Express`,
                 priceBs: selectedPackage.bs,
                 priceUsd: selectedPackage.usd,
@@ -922,7 +1019,7 @@
                 allOrdersCache.unshift(orderSummary);
             }
 
-            const msgText = `🚀 NUEVO PEDIDO\n• Paquete: ${orderSummary.packageName}\n• Precio: ${orderSummary.priceBs} / ${orderSummary.priceUsd}\n• ID Free Fire: ${orderSummary.playerId}\n• Nick: ${orderSummary.playerNick}\n• Método: ${orderSummary.paymentMethod}\n• Referencia: ${orderSummary.reference}`;
+            const msgText = `🚀 NUEVO PEDIDO\n• Cliente: ${orderSummary.alias}\n• Paquete: ${orderSummary.packageName}\n• Precio: ${orderSummary.priceBs} / ${orderSummary.priceUsd}\n• ID Free Fire: ${orderSummary.playerId}\n• Nick: ${orderSummary.playerNick}\n• Método: ${orderSummary.paymentMethod}\n• Referencia: ${orderSummary.reference}`;
 
             await sendMessageInternal(userId, 'client', msgText);
             await sendMessageInternal(userId, 'bot', `¡Pedido registrado! ✅\n\nHemos recibido tu solicitud${ref ? ' con la referencia #' + ref : ''}. Nuestro equipo verificará tu Pago Móvil (Banco de Venezuela 0102 • V 31.752.838 • 0416.381.51.70) para recargar tus diamantes al instante.`);
@@ -980,6 +1077,18 @@
         }
 
         // ==================== PANEL ADMIN ====================
+        function getSessionDisplayName(sid, order, sMsgs) {
+            const profileAlias = allProfilesCache?.[sid]?.alias;
+            const lastClientMsg = [...sMsgs].reverse().find(m => m.sender === 'client' && m.alias && m.alias !== 'Cliente');
+            return (
+                profileAlias ||
+                lastClientMsg?.alias ||
+                (order && order.alias && order.alias !== 'Cliente' ? order.alias : null) ||
+                (order && order.playerNick && order.playerNick !== 'No indicado' ? order.playerNick : null) ||
+                `Cliente ${sid.slice(0, 6)}`
+            );
+        }
+
         function renderAdminView() {
             if (!isAdminAuthenticated) return;
 
@@ -1002,6 +1111,7 @@
                 const sMsgs = allMessagesCache.filter(m => m.sessionId === sid);
                 const lastMsg = sMsgs[sMsgs.length - 1];
                 const isActive = adminSelectedSessionId === sid;
+                const displayName = getSessionDisplayName(sid, order, sMsgs);
 
                 const item = document.createElement('button');
                 item.type = 'button';
@@ -1009,12 +1119,12 @@
                 item.className = `w-full text-left p-3 rounded-xl border transition ${isActive ? 'bg-nexus-cyan/15 border-nexus-cyan' : 'bg-nexus-card/80 border-nexus-metal hover:border-nexus-cyan/40'}`;
                 item.innerHTML = `
                     <div class="flex items-center justify-between gap-2">
-                        <span class="font-mono text-xs font-bold text-nexus-cyan">${sid.slice(0, 10)}</span>
-                        <span class="text-[10px] px-2 py-0.5 rounded-full ${order ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30' : 'bg-slate-700 text-slate-300'}">
+                        <span class="text-xs font-bold text-nexus-cyan truncate">${escapeHtml(displayName)}</span>
+                        <span class="text-[10px] px-2 py-0.5 rounded-full shrink-0 ${order ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30' : 'bg-slate-700 text-slate-300'}">
                             ${order ? order.status : 'Chat'}
                         </span>
                     </div>
-                    ${order ? `<p class="text-xs font-semibold text-white mt-1 truncate">ID: ${escapeHtml(order.playerId)} • ${escapeHtml(order.packageName)}</p>` : ''}
+                    ${order ? `<p class="text-xs font-semibold text-white mt-1 truncate">ID: ${escapeHtml(order.playerId)} • ${escapeHtml(order.packageName)}</p>` : `<p class="text-[10px] text-slate-500 font-mono mt-0.5">${sid.slice(0, 10)}</p>`}
                     <p class="text-[11px] text-slate-400 mt-1 truncate">${lastMsg ? escapeHtml(lastMsg.text) : 'Sin mensajes'}</p>
                 `;
                 listEl.appendChild(item);
@@ -1031,9 +1141,11 @@
             document.getElementById('adminReplyInput').disabled = false;
             document.getElementById('adminReplyBtn').disabled = false;
             const order = allOrdersCache.find(o => o.sessionId === sid);
+            const sMsgs = allMessagesCache.filter(m => m.sessionId === sid);
+            const displayName = getSessionDisplayName(sid, order, sMsgs);
             document.getElementById('adminChatHeader').innerHTML = order
-                ? `<span class="text-white font-semibold">Cliente:</span> <span class="font-mono text-nexus-cyan">${sid.slice(0, 10)}</span> • <strong class="text-emerald-400">ID FF: ${escapeHtml(order.playerId)}</strong> (${escapeHtml(order.packageName)})`
-                : `<span class="text-white font-semibold">Sesión:</span> <span class="font-mono text-nexus-cyan">${sid}</span>`;
+                ? `<span class="text-white font-semibold">${escapeHtml(displayName)}</span> • <strong class="text-emerald-400">ID FF: ${escapeHtml(order.playerId)}</strong> (${escapeHtml(order.packageName)})`
+                : `<span class="text-white font-semibold">${escapeHtml(displayName)}</span> <span class="font-mono text-slate-500">(${sid.slice(0, 8)})</span>`;
             renderAdminView();
         };
 
@@ -1049,7 +1161,7 @@
                 const timeStr = m.createdAt ? new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
                 row.innerHTML = `
                     <div class="max-w-[85%] px-3.5 py-2 rounded-xl text-xs sm:text-sm ${isAdmin ? 'bg-emerald-600 text-white' : m.sender === 'bot' ? 'bg-slate-800 text-slate-300 border border-slate-600' : 'bg-nexus-card border border-nexus-cyan/40 text-white'}">
-                        <span class="block text-[9px] uppercase font-bold opacity-75 mb-0.5">${m.sender}</span>
+                        <span class="block text-[9px] uppercase font-bold opacity-75 mb-0.5">${m.sender === 'client' && m.alias ? escapeHtml(m.alias) : m.sender}</span>
                         <p class="whitespace-pre-line break-words">${escapeHtml(m.text)}</p>
                         <span class="block text-[9px] opacity-60 text-right mt-1">${timeStr}</span>
                     </div>
@@ -1075,6 +1187,10 @@
             const modal = document.getElementById('chatModal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+            updateAliasUI();
+            if (!clientAlias) {
+                window.openAliasBox();
+            }
         };
         window.closeChatModal = () => {
             const modal = document.getElementById('chatModal');
@@ -1174,6 +1290,7 @@
             draw();
         }
 
+        updateAliasUI();
         renderPackages();
         initStars();
         initFirebase();
