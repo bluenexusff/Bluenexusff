@@ -4,13 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BLUE NEXUS FF | Recargas al Instante</title>
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Orbitron (Gamer Titles) & Inter (Body) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
-    <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script>
         tailwind.config = {
@@ -44,155 +41,101 @@
                 radial-gradient(circle at 50% 85%, rgba(0, 210, 255, 0.08) 0%, transparent 50%);
             background-attachment: fixed;
         }
-
-        .star-canvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: -1;
-            pointer-events: none;
-        }
-
+        .star-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
         .neon-border {
             border: 1px solid rgba(0, 210, 255, 0.35);
             box-shadow: 0 0 15px rgba(0, 210, 255, 0.1), inset 0 0 15px rgba(0, 210, 255, 0.05);
             transition: all 0.25s ease;
         }
-
-        .neon-border:hover {
-            border-color: rgba(0, 210, 255, 0.8);
-            box-shadow: 0 0 22px rgba(0, 210, 255, 0.3), inset 0 0 15px rgba(0, 210, 255, 0.1);
-            transform: translateY(-2px);
-        }
-
         .pkg-square {
-            aspect-ratio: 1 / 1.04;
+            aspect-ratio: 1 / 1.08;
             border: 1.5px solid rgba(0, 210, 255, 0.45);
             background: linear-gradient(160deg, rgba(0, 210, 255, 0.12), rgba(8, 18, 38, 0.94));
             box-shadow: 0 0 16px rgba(0, 210, 255, 0.12), inset 0 0 18px rgba(0, 102, 255, 0.12);
             transition: all 0.22s ease;
         }
-
-        .pkg-square:hover {
-            border-color: #00d2ff;
-            box-shadow: 0 0 24px rgba(0, 210, 255, 0.38), inset 0 0 20px rgba(0, 210, 255, 0.18);
-            transform: translateY(-2px);
-        }
-
+        .pkg-square:hover { border-color: #00d2ff; transform: translateY(-2px); }
         .package-selected {
             border: 2px solid #00d2ff !important;
             background: linear-gradient(145deg, rgba(0, 210, 255, 0.24), rgba(8, 18, 38, 0.98)) !important;
             box-shadow: 0 0 26px rgba(0, 210, 255, 0.6), inset 0 0 22px rgba(0, 210, 255, 0.25) !important;
             transform: scale(1.02);
         }
-
         .price-badge {
             background: linear-gradient(180deg, #ffffff 0%, #d8f4ff 100%);
             color: #041226;
             box-shadow: 0 3px 12px rgba(0, 210, 255, 0.35);
         }
-
         .btn-cyber {
             background: linear-gradient(90deg, #0077ff, #00d2ff);
             box-shadow: 0 0 18px rgba(0, 210, 255, 0.4);
             transition: all 0.2s ease;
         }
-
-        .btn-cyber:hover {
-            box-shadow: 0 0 28px rgba(0, 210, 255, 0.75);
-            transform: translateY(-1px);
-        }
-
-        .btn-cyber:active {
-            transform: scale(0.98);
-        }
-
-        .custom-scroll::-webkit-scrollbar {
-            width: 6px;
-        }
-        .custom-scroll::-webkit-scrollbar-track {
-            background: rgba(4, 9, 20, 0.6);
-        }
-        .custom-scroll::-webkit-scrollbar-thumb {
-            background: rgba(0, 210, 255, 0.4);
-            border-radius: 10px;
-        }
-        .custom-scroll::-webkit-scrollbar-thumb:hover {
-            background: rgba(0, 210, 255, 0.75);
-        }
-
-        @keyframes pulseGlow {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.7; transform: scale(1.1); }
-        }
-        .status-dot {
-            animation: pulseGlow 2s infinite;
-        }
+        .btn-cyber:hover { box-shadow: 0 0 28px rgba(0, 210, 255, 0.75); transform: translateY(-1px); }
+        .custom-scroll::-webkit-scrollbar { width: 6px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: rgba(0, 210, 255, 0.4); border-radius: 10px; }
+        @keyframes pulseGlow { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.7; transform: scale(1.1); } }
+        .status-dot { animation: pulseGlow 2s infinite; }
     </style>
 </head>
 <body class="font-sans antialiased min-h-screen flex flex-col">
 
     <canvas id="bgCanvas" class="star-canvas"></canvas>
 
-    <!-- Notificación Toast -->
-    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[100] hidden items-center gap-2 px-5 py-3 rounded-xl bg-nexus-card/95 border border-nexus-cyan text-white shadow-[0_0_20px_rgba(0,210,255,0.4)] backdrop-blur-md transition-all duration-300 text-sm font-medium">
+    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[100] hidden items-center gap-2 px-5 py-3 rounded-xl bg-nexus-card/95 border border-nexus-cyan text-white shadow-[0_0_20px_rgba(0,210,255,0.4)] backdrop-blur-md text-sm font-medium">
         <i id="toastIcon" class="fa-solid fa-circle-check text-nexus-cyan"></i>
         <span id="toastMsg">Mensaje</span>
     </div>
 
-    <!-- ==================== HEADER (FACEBOOK ARRIBA) ==================== -->
+    <!-- HEADER -->
     <header class="sticky top-0 z-40 bg-nexus-dark/85 backdrop-blur-md border-b border-nexus-cyan/20">
-        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
             <div class="flex items-center gap-3 min-w-0">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-nexus-blue/30 to-nexus-cyan/20 border border-nexus-cyan/50 flex items-center justify-center shadow-[0_0_15px_rgba(0,210,255,0.3)] shrink-0">
-                    <i class="fa-regular fa-gem text-xl text-nexus-cyan drop-shadow-[0_0_8px_#00d2ff]"></i>
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-nexus-blue/30 to-nexus-cyan/20 border border-nexus-cyan/50 flex items-center justify-center shrink-0">
+                    <i class="fa-regular fa-gem text-xl text-nexus-cyan"></i>
                 </div>
                 <div class="min-w-0">
                     <p class="font-gamer font-bold text-sm sm:text-base tracking-wider text-white leading-none truncate">
                         BLUE NEXUS <span class="text-nexus-cyan">FF</span>
                     </p>
                     <div class="flex items-center gap-2 mt-1">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400 status-dot shadow-[0_0_8px_#34d399]"></span>
-                        <span class="text-[11px] font-semibold tracking-widest text-nexus-cyan uppercase truncate">En línea • Solo Bs</span>
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 status-dot"></span>
+                        <span class="text-[11px] font-semibold tracking-widest text-nexus-cyan uppercase truncate">Solo Bs • CrediBlues</span>
                     </div>
                 </div>
             </div>
 
             <div class="flex items-center gap-2 shrink-0">
+                <div class="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-xl bg-nexus-card border border-amber-400/40 text-amber-300 text-xs font-bold">
+                    <i class="fa-solid fa-coins"></i>
+                    <span id="headerCrediBlues">0 CB</span>
+                </div>
                 <a href="https://www.facebook.com/share/1936JxNr1H/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer"
                     class="px-3 py-2.5 rounded-xl bg-nexus-card border border-nexus-cyan/45 hover:border-nexus-cyan text-xs sm:text-sm font-semibold text-white flex items-center gap-1.5 transition">
                     <i class="fa-brands fa-facebook text-nexus-cyan"></i>
                     <span class="hidden sm:inline">Facebook</span>
                 </a>
-                <button onclick="openChatModal()" class="btn-cyber text-nexus-dark font-gamer font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl flex items-center gap-2">
+                <button type="button" onclick="openChatModal()" class="btn-cyber text-nexus-dark font-gamer font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl flex items-center gap-2">
                     <i class="fa-solid fa-comments text-base"></i>
                     <span class="hidden sm:inline">Abrir Chat</span>
                     <span class="sm:hidden">Chat</span>
-                    <span id="headerUnreadBadge" class="hidden w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span>
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- ==================== MAIN CONTENT ==================== -->
     <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-7 sm:py-10 space-y-10">
 
-        <!-- Hero Banner con Emblema Alado -->
+        <!-- Hero -->
         <section class="text-center space-y-3">
             <div class="max-w-xl mx-auto">
                 <svg class="w-full h-auto drop-shadow-[0_0_20px_rgba(0,210,255,0.45)]" viewBox="0 0 640 160" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <defs>
                         <linearGradient id="wingNexus" x1="0" y1="0" x2="1" y2="1">
-                            <stop offset="0%" stop-color="#9ef0ff"/>
-                            <stop offset="55%" stop-color="#00d2ff"/>
-                            <stop offset="100%" stop-color="#0066ff"/>
+                            <stop offset="0%" stop-color="#9ef0ff"/><stop offset="55%" stop-color="#00d2ff"/><stop offset="100%" stop-color="#0066ff"/>
                         </linearGradient>
                         <linearGradient id="plateNexus" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stop-color="#0e2c57"/>
-                            <stop offset="60%" stop-color="#081226"/>
-                            <stop offset="100%" stop-color="#040914"/>
+                            <stop offset="0%" stop-color="#0e2c57"/><stop offset="60%" stop-color="#081226"/><stop offset="100%" stop-color="#040914"/>
                         </linearGradient>
                     </defs>
                     <path d="M175 76 L38 35 L95 75 L24 68 L82 100 L48 116 L182 105 Z" fill="url(#wingNexus)" opacity="0.9"/>
@@ -205,13 +148,30 @@
                     <text x="320" y="140" text-anchor="middle" fill="#00d2ff" font-family="Orbitron, sans-serif" font-weight="700" font-size="13" letter-spacing="4">RECARGAS AL INSTANTE</text>
                 </svg>
             </div>
-            <p class="max-w-2xl mx-auto text-slate-300 text-xs sm:text-sm leading-relaxed">
-                Toca un paquete cuadrado, ingresa tu ID de jugador y envía tu referencia en el
-                <button onclick="openChatModal()" class="text-nexus-cyan underline decoration-nexus-cyan/50 hover:text-white font-medium">chat integrado de esta página</button>.
-            </p>
         </section>
 
-        <!-- ==================== CATÁLOGO DE PAQUETES (2 EN 2 CUADRADOS) ==================== -->
+        <!-- Bóveda CrediBlues -->
+        <section class="rounded-2xl bg-gradient-to-r from-amber-500/15 via-nexus-card to-nexus-cyan/15 border border-amber-400/45 p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+                <p class="font-gamer text-xs sm:text-sm font-bold text-amber-300 flex items-center gap-2">
+                    <i class="fa-solid fa-vault"></i> Bóveda CrediBlues (Recompensas por Recarga)
+                </p>
+                <p class="text-xs text-slate-300">
+                    Mientras más recargas, mayor bono de <strong>CrediBlues</strong> ganas. Canjea tus puntos por recargas gratis desde <strong>1,200 CB</strong>.
+                </p>
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+                <div class="px-4 py-2 rounded-xl bg-nexus-dark/90 border border-amber-400/50 text-right">
+                    <p class="text-[10px] uppercase tracking-wider text-amber-300/80">Tu saldo</p>
+                    <p id="walletCrediBlues" class="font-gamer font-black text-base text-amber-300">0 CB</p>
+                </div>
+                <button type="button" onclick="openRedeemModal()" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-nexus-dark font-gamer font-bold text-xs transition">
+                    Canjear Gratis
+                </button>
+            </div>
+        </section>
+
+        <!-- Catálogo 2x2 -->
         <section id="catalogo" class="space-y-4">
             <div class="flex items-center justify-between gap-3 border-b border-nexus-cyan/20 pb-3">
                 <h3 class="font-gamer text-lg sm:text-xl font-bold text-white flex items-center gap-2">
@@ -219,17 +179,14 @@
                     Elige tu Paquete
                 </h3>
                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-nexus-card border border-nexus-cyan/30 text-xs font-bold text-nexus-cyan">
-                    <i class="fa-solid fa-coins"></i> Solo Bs
+                    <i class="fa-solid fa-coins"></i> Solo Bs + CrediBlues
                 </span>
             </div>
-
             <div id="packagesGrid" class="grid grid-cols-2 gap-3.5 sm:gap-5"></div>
         </section>
 
-        <!-- ==================== FORMULARIO + PAGO MÓVIL ==================== -->
+        <!-- Formulario + Pago Móvil -->
         <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-
-            <!-- Columna Izquierda: Formulario de Pedido -->
             <div class="lg:col-span-7 bg-nexus-card/90 backdrop-blur-md rounded-2xl neon-border p-6 sm:p-7 space-y-6">
                 <div>
                     <h3 class="font-gamer text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
@@ -239,17 +196,12 @@
                     <p class="text-xs sm:text-sm text-slate-400 mt-1">Verifica bien tu ID antes de enviar la solicitud</p>
                 </div>
 
-                <!-- Paquete Seleccionado + Resumen con Cupón -->
                 <div id="selectedPreview" class="p-4 rounded-xl bg-nexus-dark/80 border border-nexus-cyan/30 space-y-2">
                     <div class="flex items-center justify-between gap-3">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-lg bg-nexus-cyan/15 border border-nexus-cyan/40 flex items-center justify-center text-nexus-cyan">
-                                <i class="fa-regular fa-gem text-lg"></i>
-                            </div>
-                            <div>
-                                <p class="text-xs text-slate-400 uppercase tracking-wider">Paquete seleccionado</p>
-                                <p id="selectedPkgName" class="font-bold text-white text-sm sm:text-base">Ninguno seleccionado</p>
-                            </div>
+                        <div>
+                            <p class="text-xs text-slate-400 uppercase tracking-wider">Paquete seleccionado</p>
+                            <p id="selectedPkgName" class="font-bold text-white text-sm sm:text-base">Ninguno seleccionado</p>
+                            <p id="selectedPkgReward" class="text-[11px] text-amber-300 font-semibold mt-0.5">+0 CrediBlues al aprobar</p>
                         </div>
                         <div class="text-right">
                             <p id="selectedPkgPrice" class="font-gamer font-bold text-nexus-cyan text-sm sm:text-base">--</p>
@@ -261,330 +213,207 @@
                 <form id="orderForm" class="space-y-4">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label for="playerId" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
-                                ID de Free Fire <span class="text-rose-400">*</span>
-                            </label>
-                            <div class="relative">
-                                <i class="fa-solid fa-gamepad absolute left-3.5 top-1/2 -translate-y-1/2 text-nexus-cyan/70"></i>
-                                <input type="text" id="playerId" inputmode="numeric" pattern="[0-9]*" required placeholder="Ej: 1234567890"
-                                    class="w-full pl-10 pr-4 py-3 rounded-xl bg-nexus-dark border border-nexus-metal focus:border-nexus-cyan focus:ring-2 focus:ring-nexus-cyan/30 text-white placeholder-slate-500 outline-none transition">
-                            </div>
+                            <label for="playerId" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">ID de Free Fire *</label>
+                            <input type="text" id="playerId" inputmode="numeric" pattern="[0-9]*" required placeholder="Ej: 1234567890"
+                                class="w-full px-4 py-3 rounded-xl bg-nexus-dark border border-nexus-metal focus:border-nexus-cyan text-white outline-none">
                         </div>
                         <div>
-                            <label for="confirmPlayerId" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
-                                Confirmar ID <span class="text-rose-400">*</span>
-                            </label>
-                            <div class="relative">
-                                <i class="fa-solid fa-check-double absolute left-3.5 top-1/2 -translate-y-1/2 text-nexus-cyan/70"></i>
-                                <input type="text" id="confirmPlayerId" inputmode="numeric" pattern="[0-9]*" required placeholder="Repite tu ID"
-                                    class="w-full pl-10 pr-4 py-3 rounded-xl bg-nexus-dark border border-nexus-metal focus:border-nexus-cyan focus:ring-2 focus:ring-nexus-cyan/30 text-white placeholder-slate-500 outline-none transition">
-                            </div>
+                            <label for="confirmPlayerId" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Confirmar ID *</label>
+                            <input type="text" id="confirmPlayerId" inputmode="numeric" pattern="[0-9]*" required placeholder="Repite tu ID"
+                                class="w-full px-4 py-3 rounded-xl bg-nexus-dark border border-nexus-metal focus:border-nexus-cyan text-white outline-none">
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label for="playerNick" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
-                                Nick en el juego <span class="text-slate-500">(opcional)</span>
-                            </label>
-                            <div class="relative">
-                                <i class="fa-solid fa-user-astronaut absolute left-3.5 top-1/2 -translate-y-1/2 text-nexus-cyan/70"></i>
-                                <input type="text" id="playerNick" placeholder="Tu nombre en FF"
-                                    class="w-full pl-10 pr-4 py-3 rounded-xl bg-nexus-dark border border-nexus-metal focus:border-nexus-cyan focus:ring-2 focus:ring-nexus-cyan/30 text-white placeholder-slate-500 outline-none transition">
-                            </div>
+                            <label for="playerNick" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Nick en el juego</label>
+                            <input type="text" id="playerNick" placeholder="Tu nombre en FF"
+                                class="w-full px-4 py-3 rounded-xl bg-nexus-dark border border-nexus-metal focus:border-nexus-cyan text-white outline-none">
                         </div>
-
                         <div>
-                            <label for="paymentMethod" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
-                                Método de Pago <span class="text-rose-400">*</span>
-                            </label>
-                            <div class="relative">
-                                <i class="fa-solid fa-wallet absolute left-3.5 top-1/2 -translate-y-1/2 text-nexus-cyan/70"></i>
-                                <input type="text" id="paymentMethod" value="Pago Móvil (Bs)" readonly
-                                    class="w-full pl-10 pr-4 py-3 rounded-xl bg-nexus-dark/80 border border-nexus-metal text-nexus-cyan font-semibold outline-none cursor-default">
-                            </div>
+                            <label for="paymentMethod" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Método de Pago</label>
+                            <input type="text" id="paymentMethod" value="Pago Móvil (Bs)" readonly
+                                class="w-full px-4 py-3 rounded-xl bg-nexus-dark/80 border border-nexus-metal text-nexus-cyan font-semibold outline-none">
                         </div>
                     </div>
 
-                    <!-- Cupón de Descuento (sin pistas visibles) -->
                     <div class="p-4 rounded-xl bg-nexus-dark/70 border border-nexus-cyan/25 space-y-2">
-                        <label for="couponInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-300">
-                            Cupón de descuento <span class="text-slate-500">(opcional)</span>
-                        </label>
+                        <label for="couponInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-300">Cupón de descuento</label>
                         <div class="flex gap-2">
                             <input type="text" id="couponInput" maxlength="20" placeholder="Ingresa tu código"
-                                class="flex-1 px-3.5 py-2.5 rounded-xl bg-nexus-card border border-nexus-metal focus:border-nexus-cyan text-sm text-white uppercase placeholder-slate-500 outline-none transition">
-                            <button type="button" id="applyCouponBtn" onclick="applyCoupon()"
-                                class="px-4 py-2.5 rounded-xl bg-nexus-cyan/20 hover:bg-nexus-cyan/35 border border-nexus-cyan/50 text-nexus-cyan font-bold text-xs sm:text-sm shrink-0 transition">
-                                Aplicar
-                            </button>
-                            <button type="button" id="clearCouponBtn" onclick="clearCoupon()"
-                                class="hidden px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs shrink-0 transition">
-                                Quitar
-                            </button>
+                                class="flex-1 px-3.5 py-2.5 rounded-xl bg-nexus-card border border-nexus-metal focus:border-nexus-cyan text-sm text-white uppercase outline-none">
+                            <button type="button" onclick="applyCoupon()" class="px-4 py-2.5 rounded-xl bg-nexus-cyan/20 border border-nexus-cyan/50 text-nexus-cyan font-bold text-xs sm:text-sm">Aplicar</button>
+                            <button type="button" id="clearCouponBtn" onclick="clearCoupon()" class="hidden px-3 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-xs">Quitar</button>
                         </div>
                         <p id="couponStatus" class="text-xs text-slate-400">Ingresa un código solo si te lo compartieron.</p>
                     </div>
 
-                    <button type="submit" class="w-full btn-cyber text-nexus-dark font-gamer font-black text-sm sm:text-base py-4 rounded-xl flex items-center justify-center gap-2.5 mt-2">
-                        <i class="fa-solid fa-unlock-keyhole"></i>
-                        Validar ID y Ver Datos de Pago Móvil
+                    <button type="submit" class="w-full btn-cyber text-nexus-dark font-gamer font-black text-sm sm:text-base py-4 rounded-xl flex items-center justify-center gap-2.5">
+                        <i class="fa-solid fa-unlock-keyhole"></i> Validar ID y Ver Datos de Pago Móvil
                     </button>
                 </form>
             </div>
 
-            <!-- Columna Derecha: Datos del Pago Móvil -->
             <div id="pagoMovilSection" class="hidden lg:col-span-5 bg-nexus-card/90 backdrop-blur-md rounded-2xl neon-border p-6 sm:p-7 space-y-5 transition-all duration-500 opacity-0 translate-y-4 relative z-10">
                 <div>
-                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 text-[10px] font-bold uppercase tracking-wider mb-2">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 text-[10px] font-bold uppercase mb-2">
                         <i class="fa-solid fa-circle-check"></i> ID Validado
-                    </div>
-                    <h3 class="font-gamer text-xl font-bold text-white flex items-center gap-2">
-                        <i class="fa-solid fa-building-columns text-nexus-cyan"></i>
-                        Datos del Pago Móvil
-                    </h3>
+                    </span>
+                    <h3 class="font-gamer text-xl font-bold text-white">Datos del Pago Móvil</h3>
                     <p id="finalAmountBanner" class="text-xs sm:text-sm text-emerald-300 font-semibold mt-1">Monto a transferir: --</p>
                 </div>
 
                 <div class="p-4 rounded-xl bg-nexus-dark/90 border border-nexus-cyan/40 flex items-center justify-between gap-3">
-                    <div>
-                        <p class="text-[11px] uppercase tracking-widest text-nexus-cyan font-semibold">Banco</p>
-                        <p class="font-bold text-white text-base sm:text-lg mt-0.5">Banco de Venezuela (0102)</p>
-                    </div>
-                    <button type="button" onclick="copyText('0102', 'Código de banco copiado (0102)')" class="px-3.5 py-2 rounded-lg bg-nexus-cyan/15 hover:bg-nexus-cyan/30 border border-nexus-cyan/40 text-nexus-cyan text-xs font-bold flex items-center gap-1.5 transition shrink-0">
-                        <i class="fa-regular fa-copy"></i> Copiar
-                    </button>
+                    <div><p class="text-[11px] uppercase text-nexus-cyan font-semibold">Banco</p><p class="font-bold text-white">Banco de Venezuela (0102)</p></div>
+                    <button type="button" onclick="copyText('0102', 'Código copiado (0102)')" class="px-3 py-2 rounded-lg bg-nexus-cyan/15 border border-nexus-cyan/40 text-nexus-cyan text-xs font-bold">Copiar</button>
                 </div>
-
                 <div class="p-4 rounded-xl bg-nexus-dark/90 border border-nexus-cyan/40 flex items-center justify-between gap-3">
-                    <div>
-                        <p class="text-[11px] uppercase tracking-widest text-nexus-cyan font-semibold">Cédula / RIF</p>
-                        <p class="font-gamer font-bold text-white text-base sm:text-lg tracking-wider mt-0.5">V 31.752.838</p>
-                    </div>
-                    <button type="button" onclick="copyText('31752838', 'Cédula copiada: 31752838')" class="px-3.5 py-2 rounded-lg bg-nexus-cyan/15 hover:bg-nexus-cyan/30 border border-nexus-cyan/40 text-nexus-cyan text-xs font-bold flex items-center gap-1.5 transition shrink-0">
-                        <i class="fa-regular fa-copy"></i> Copiar
-                    </button>
+                    <div><p class="text-[11px] uppercase text-nexus-cyan font-semibold">Cédula / RIF</p><p class="font-gamer font-bold text-white">V 31.752.838</p></div>
+                    <button type="button" onclick="copyText('31752838', 'Cédula copiada')" class="px-3 py-2 rounded-lg bg-nexus-cyan/15 border border-nexus-cyan/40 text-nexus-cyan text-xs font-bold">Copiar</button>
                 </div>
-
                 <div class="p-4 rounded-xl bg-nexus-dark/90 border border-nexus-cyan/40 flex items-center justify-between gap-3">
-                    <div>
-                        <p class="text-[11px] uppercase tracking-widest text-nexus-cyan font-semibold">Teléfono</p>
-                        <p class="font-gamer font-bold text-white text-base sm:text-lg tracking-wider mt-0.5">0416.381.51.70</p>
-                    </div>
-                    <button type="button" onclick="copyText('04163815170', 'Teléfono copiado: 04163815170')" class="px-3.5 py-2 rounded-lg bg-nexus-cyan/15 hover:bg-nexus-cyan/30 border border-nexus-cyan/40 text-nexus-cyan text-xs font-bold flex items-center gap-1.5 transition shrink-0">
-                        <i class="fa-regular fa-copy"></i> Copiar
-                    </button>
+                    <div><p class="text-[11px] uppercase text-nexus-cyan font-semibold">Teléfono</p><p class="font-gamer font-bold text-white">0416.381.51.70</p></div>
+                    <button type="button" onclick="copyText('04163815170', 'Teléfono copiado')" class="px-3 py-2 rounded-lg bg-nexus-cyan/15 border border-nexus-cyan/40 text-nexus-cyan text-xs font-bold">Copiar</button>
                 </div>
 
                 <div class="pt-3 border-t border-nexus-cyan/20 space-y-3">
-                    <label for="paymentRef" class="block text-xs font-semibold uppercase tracking-wider text-slate-300">
-                        Número de Referencia / Comprobante
-                    </label>
-                    <input type="text" id="paymentRef" placeholder="Ej: 48291045"
-                        class="w-full px-4 py-3 rounded-xl bg-nexus-dark border border-nexus-metal focus:border-nexus-cyan focus:ring-2 focus:ring-nexus-cyan/30 text-white placeholder-slate-500 outline-none transition">
+                    <label for="paymentRef" class="block text-xs font-semibold uppercase tracking-wider text-slate-300">Número de Referencia</label>
+                    <input type="text" id="paymentRef" placeholder="Ej: 48291045" class="w-full px-4 py-3 rounded-xl bg-nexus-dark border border-nexus-metal text-white outline-none">
                     <button type="button" id="submitPaymentBtn" onclick="submitPaymentToChat()" class="w-full btn-cyber text-nexus-dark font-gamer font-black text-xs sm:text-sm py-3.5 rounded-xl flex items-center justify-center gap-2 relative z-20">
-                        <i class="fa-solid fa-paper-plane"></i>
-                        Enviar Pedido y Referencia al Chat
+                        <i class="fa-solid fa-paper-plane"></i> Enviar Pedido y Referencia al Chat
                     </button>
                 </div>
             </div>
         </section>
-
-        <!-- ==================== SECCIÓN DE CONFIANZA ==================== -->
-        <section class="grid grid-cols-1 md:grid-cols-3 gap-5">
-            <div class="p-5 rounded-2xl bg-nexus-card/70 border border-nexus-metal flex items-start gap-3.5">
-                <div class="w-10 h-10 rounded-xl bg-nexus-cyan/15 text-nexus-cyan flex items-center justify-center shrink-0">
-                    <i class="fa-solid fa-bolt"></i>
-                </div>
-                <div>
-                    <h4 class="font-gamer font-bold text-sm text-white">Proceso Directo</h4>
-                    <p class="text-xs text-slate-400 mt-1">Inicia tu orden y conversa en tiempo real sin salir del sitio web.</p>
-                </div>
-            </div>
-            <div class="p-5 rounded-2xl bg-nexus-card/70 border border-nexus-metal flex items-start gap-3.5">
-                <div class="w-10 h-10 rounded-xl bg-nexus-cyan/15 text-nexus-cyan flex items-center justify-center shrink-0">
-                    <i class="fa-solid fa-id-card"></i>
-                </div>
-                <div>
-                    <h4 class="font-gamer font-bold text-sm text-white">Solo con tu ID</h4>
-                    <p class="text-xs text-slate-400 mt-1">Nunca te pediremos contraseñas ni acceso a tu cuenta de juego.</p>
-                </div>
-            </div>
-            <div class="p-5 rounded-2xl bg-nexus-card/70 border border-nexus-metal flex items-start gap-3.5">
-                <div class="w-10 h-10 rounded-xl bg-nexus-cyan/15 text-nexus-cyan flex items-center justify-center shrink-0">
-                    <i class="fa-solid fa-headset"></i>
-                </div>
-                <div>
-                    <h4 class="font-gamer font-bold text-sm text-white">Soporte en Vivo</h4>
-                    <p class="text-xs text-slate-400 mt-1">Tu historial de mensajes queda guardado para seguimiento inmediato.</p>
-                </div>
-            </div>
-        </section>
-
     </main>
 
-    <!-- ==================== FOOTER (SIN FACEBOOK ABAJO) ==================== -->
+    <!-- FOOTER -->
     <footer class="border-t border-nexus-cyan/20 bg-nexus-dark/90 mt-12">
         <div class="max-w-5xl mx-auto px-4 py-8 flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
-            <div class="space-y-1">
-                <p class="font-gamer font-bold text-white text-sm tracking-wider">BLUE NEXUS <span class="text-nexus-cyan">FF</span></p>
-                <p class="text-xs text-slate-400 max-w-xl">
-                    Aviso legal: <strong>Blue Nexus FF</strong> es una tienda independiente de recargas y no está afiliada, patrocinada ni respaldada oficialmente por Garena ni Free Fire.
-                </p>
-            </div>
-            <div class="flex flex-wrap items-center justify-center gap-3">
-                <span class="text-[11px] text-slate-500">ID de sesión: <span id="sessionIdDisplay" class="font-mono text-slate-400">...</span></span>
-                <button type="button" onclick="openAdminModal()" class="text-xs text-slate-500 hover:text-nexus-cyan transition border border-slate-700 hover:border-nexus-cyan/50 px-3 py-1.5 rounded-lg flex items-center gap-1.5">
-                    <i class="fa-solid fa-lock text-[10px]"></i> Panel Admin
-                </button>
+            <p class="text-xs text-slate-400"><strong>Blue Nexus FF</strong> es una tienda independiente y no está afiliada a Garena.</p>
+            <div class="flex items-center gap-3">
+                <span class="text-[11px] text-slate-500">Sesión: <span id="sessionIdDisplay" class="font-mono text-slate-400">...</span></span>
+                <button type="button" onclick="openAdminModal()" class="text-xs text-slate-400 hover:text-nexus-cyan border border-slate-700 px-3 py-1.5 rounded-lg">Panel Admin</button>
             </div>
         </div>
     </footer>
 
-    <!-- ==================== BOTÓN FLOTANTE DEL CHAT ==================== -->
-    <button type="button" onclick="openChatModal()" class="fixed bottom-5 right-5 z-40 w-14 h-14 rounded-full btn-cyber text-nexus-dark flex items-center justify-center shadow-[0_0_25px_rgba(0,210,255,0.6)]">
-        <i class="fa-solid fa-comment-dots text-2xl"></i>
-        <span id="fabBadge" class="hidden absolute -top-1 -right-1 w-5 h-5 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center border-2 border-nexus-dark">1</span>
-    </button>
+    <!-- MODAL CANJE CREDI-BLUES -->
+    <div id="redeemModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="w-full max-w-md rounded-2xl bg-nexus-card border border-amber-400/60 p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <h4 class="font-gamer font-bold text-sm text-amber-300"><i class="fa-solid fa-coins mr-1.5"></i> Canjear CrediBlues Gratis</h4>
+                <button type="button" onclick="closeRedeemModal()" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-200"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p class="text-xs text-slate-300">Saldo disponible: <strong id="modalCrediBlues" class="text-amber-300">0 CB</strong></p>
+            <div id="redeemOptions" class="space-y-2.5"></div>
+        </div>
+    </div>
 
-    <!-- ==================== MODAL DE CHAT DEL CLIENTE ==================== -->
+    <!-- MODAL CHAT CLIENTE -->
     <div id="chatModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-5">
-        <div class="w-full max-w-lg h-[85vh] max-h-[680px] bg-nexus-card rounded-2xl border border-nexus-cyan/60 shadow-[0_0_40px_rgba(0,210,255,0.25)] flex flex-col overflow-hidden">
+        <div class="w-full max-w-lg h-[85vh] max-h-[680px] bg-nexus-card rounded-2xl border border-nexus-cyan/60 flex flex-col overflow-hidden">
             <div class="p-4 bg-nexus-dark/90 border-b border-nexus-cyan/30 flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-full bg-nexus-cyan/20 border border-nexus-cyan/50 flex items-center justify-center text-nexus-cyan">
-                        <i class="fa-solid fa-robot"></i>
-                    </div>
-                    <div>
-                        <h4 class="font-gamer font-bold text-sm text-white">Chat BLUE NEXUS FF</h4>
-                        <p class="text-[11px] text-emerald-400 flex items-center gap-1.5">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 status-dot"></span> Conectado en tiempo real
-                        </p>
-                    </div>
-                </div>
-                <button type="button" onclick="closeChatModal()" class="w-8 h-8 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
+                <h4 class="font-gamer font-bold text-sm text-white">Chat BLUE NEXUS FF</h4>
+                <button type="button" onclick="closeChatModal()" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-300"><i class="fa-solid fa-xmark"></i></button>
             </div>
-
-            <div id="clientAliasBar" class="px-4 py-2 bg-nexus-dark/80 border-b border-nexus-metal flex items-center justify-between gap-2 text-xs">
-                <span class="text-slate-400 truncate">Cliente: <strong id="clientAliasLabel" class="text-nexus-cyan">Sin nombre</strong></span>
-                <button type="button" onclick="openAliasBox()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 shrink-0 transition">Cambiar nombre</button>
+            <div class="px-4 py-2 bg-nexus-dark/80 border-b border-nexus-metal flex items-center justify-between text-xs">
+                <span class="text-slate-400">Cliente: <strong id="clientAliasLabel" class="text-nexus-cyan">Sin nombre</strong></span>
+                <button type="button" onclick="openAliasBox()" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200">Cambiar nombre</button>
             </div>
-
-            <form id="clientAliasForm" class="hidden px-4 py-2.5 bg-nexus-card border-b border-nexus-cyan/30 flex items-center gap-2">
-                <input type="text" id="clientAliasInput" maxlength="24" placeholder="Tu nombre o apodo (ej: Carlos FF)"
-                    class="flex-1 px-3 py-1.5 rounded-lg bg-nexus-dark border border-nexus-metal focus:border-nexus-cyan text-xs text-white placeholder-slate-500 outline-none">
-                <button type="submit" class="px-3 py-1.5 rounded-lg bg-nexus-cyan text-nexus-dark font-bold text-xs shrink-0">Guardar</button>
+            <form id="clientAliasForm" class="hidden px-4 py-2.5 bg-nexus-card border-b border-nexus-cyan/30 gap-2">
+                <input type="text" id="clientAliasInput" maxlength="24" placeholder="Tu apodo" class="flex-1 px-3 py-1.5 rounded-lg bg-nexus-dark border border-nexus-metal text-xs text-white outline-none">
+                <button type="submit" class="px-3 py-1.5 rounded-lg bg-nexus-cyan text-nexus-dark font-bold text-xs">Guardar</button>
             </form>
-
-            <div id="chatMessages" class="flex-1 p-4 overflow-y-auto custom-scroll space-y-3 bg-[radial-gradient(circle_at_top,rgba(0,210,255,0.06),transparent_60%)]"></div>
-
-            <div class="px-3 py-2 bg-nexus-dark/70 border-t border-nexus-metal flex gap-2 overflow-x-auto custom-scroll">
-                <button type="button" onclick="quickClientMsg('Ya realicé el Pago Móvil. Mi número de referencia es: ')" class="shrink-0 text-[11px] px-2.5 py-1 rounded-full bg-nexus-cyan/10 hover:bg-nexus-cyan/25 border border-nexus-cyan/30 text-nexus-cyan transition">
-                    <i class="fa-solid fa-receipt mr-1"></i> Enviar referencia
-                </button>
-                <button type="button" onclick="quickClientMsg('¿Ya verificaron mi pago?')" class="shrink-0 text-[11px] px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 transition">
-                    ¿Ya verificaron?
-                </button>
-            </div>
-
-            <form id="chatForm" class="p-3 bg-nexus-dark border-t border-nexus-cyan/30 flex items-center gap-2">
-                <input type="text" id="chatInput" placeholder="Escribe tu mensaje o referencia de pago..." autocomplete="off"
-                    class="flex-1 px-4 py-2.5 rounded-xl bg-nexus-card border border-nexus-metal focus:border-nexus-cyan text-sm text-white placeholder-slate-500 outline-none transition">
-                <button type="submit" class="btn-cyber text-nexus-dark px-4 py-2.5 rounded-xl font-bold shrink-0"><i class="fa-solid fa-paper-plane"></i></button>
+            <div id="chatMessages" class="flex-1 p-4 overflow-y-auto custom-scroll space-y-3"></div>
+            <form id="chatForm" class="p-3 bg-nexus-dark border-t border-nexus-cyan/30 flex gap-2">
+                <input type="text" id="chatInput" placeholder="Escribe tu mensaje..." autocomplete="off" class="flex-1 px-4 py-2.5 rounded-xl bg-nexus-card border border-nexus-metal text-sm text-white outline-none">
+                <button type="submit" class="btn-cyber text-nexus-dark px-4 py-2.5 rounded-xl font-bold"><i class="fa-solid fa-paper-plane"></i></button>
             </form>
         </div>
     </div>
 
-    <!-- ==================== MODAL PANEL ADMIN ==================== -->
+    <!-- MODAL PANEL ADMIN -->
     <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-3 sm:p-5">
-        <div class="w-full max-w-5xl h-[88vh] max-h-[760px] bg-nexus-card rounded-2xl border border-nexus-cyan/60 shadow-[0_0_40px_rgba(0,210,255,0.2)] flex flex-col overflow-hidden">
-            <div class="p-4 bg-nexus-dark border-b border-nexus-cyan/30 flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2.5">
-                    <i class="fa-solid fa-user-shield text-nexus-cyan text-xl"></i>
-                    <div>
-                        <h4 class="font-gamer font-bold text-sm sm:text-base text-white">Panel Admin • Blue Nexus FF</h4>
-                        <p class="text-[11px] text-slate-400">Gestión de pedidos y conversaciones en tiempo real</p>
-                    </div>
-                </div>
+        <div class="w-full max-w-5xl h-[88vh] max-h-[760px] bg-nexus-card rounded-2xl border border-nexus-cyan/60 flex flex-col overflow-hidden">
+            <div class="p-4 bg-nexus-dark border-b border-nexus-cyan/30 flex items-center justify-between">
+                <h4 class="font-gamer font-bold text-sm text-white">Panel Admin • Blue Nexus FF</h4>
                 <div class="flex items-center gap-2">
-                    <button type="button" id="adminLogoutBtn" class="hidden px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 transition">Cerrar sesión</button>
-                    <button type="button" onclick="closeAdminModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
+                    <button type="button" id="adminLogoutBtn" class="hidden px-3 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-200">Cerrar sesión</button>
+                    <button type="button" onclick="closeAdminModal()" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-300"><i class="fa-solid fa-xmark"></i></button>
                 </div>
             </div>
-
             <form id="adminLoginGate" class="flex-1 flex flex-col items-center justify-center p-6 gap-3 bg-nexus-dark/70">
-                <h5 class="font-gamer text-sm font-bold text-cyan-300">Acceso Administrador</h5>
-                <input type="email" id="adminEmailInput" autocomplete="username" placeholder="Correo de administrador" required class="w-full max-w-sm px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white">
-                <input type="password" id="adminPasswordInput" autocomplete="current-password" placeholder="Contraseña" required class="w-full max-w-sm px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white">
-                <button type="submit" class="w-full max-w-sm py-2 rounded-lg bg-cyan-500 text-slate-950 font-bold text-sm">Entrar al panel</button>
-                <p id="adminAuthError" class="text-xs text-rose-400 min-h-[1rem]"></p>
+                <input type="email" id="adminEmailInput" placeholder="Correo admin" required class="w-full max-w-sm px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white">
+                <input type="password" id="adminPasswordInput" placeholder="Contraseña" required class="w-full max-w-sm px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white">
+                <button type="submit" class="w-full max-w-sm py-2 rounded-lg bg-cyan-500 text-slate-950 font-bold text-sm">Entrar</button>
+                <p id="adminAuthError" class="text-xs text-rose-400"></p>
             </form>
-
             <div id="adminContent" class="hidden flex-1 grid-cols-1 md:grid-cols-12 min-h-0">
-                <div class="md:col-span-5 border-b md:border-b-0 md:border-r border-nexus-cyan/20 flex flex-col min-h-0 bg-nexus-dark/40">
-                    <div class="p-3 border-b border-nexus-metal flex items-center justify-between">
-                        <span class="text-xs font-bold uppercase tracking-wider text-nexus-cyan">Conversaciones / Pedidos</span>
-                        <span id="adminCount" class="text-[11px] px-2 py-0.5 rounded-full bg-nexus-cyan/20 text-nexus-cyan font-bold">0</span>
+                <div class="md:col-span-5 border-r border-nexus-cyan/20 flex flex-col min-h-0">
+                    <div class="p-3 border-b border-nexus-metal flex justify-between text-xs text-nexus-cyan font-bold">
+                        <span>Conversaciones</span><span id="adminCount">0</span>
                     </div>
                     <div id="adminConversationsList" class="flex-1 overflow-y-auto custom-scroll p-2 space-y-2"></div>
                 </div>
-
                 <div class="md:col-span-7 flex flex-col min-h-0">
-                    <div id="adminChatHeader" class="p-3 bg-nexus-dark/70 border-b border-nexus-metal text-xs text-slate-400">Selecciona una conversación a la izquierda.</div>
-                    <div id="adminMessages" class="flex-1 p-4 overflow-y-auto custom-scroll space-y-3 bg-nexus-dark/30"></div>
-                    <form id="adminReplyForm" class="p-3 bg-nexus-dark border-t border-nexus-cyan/30 flex items-center gap-2">
-                        <input type="text" id="adminReplyInput" disabled placeholder="Escribe una respuesta al cliente..." class="flex-1 px-4 py-2.5 rounded-xl bg-nexus-card border border-nexus-metal focus:border-nexus-cyan text-sm text-white placeholder-slate-500 outline-none disabled:opacity-50">
-                        <button type="submit" id="adminReplyBtn" disabled class="btn-cyber text-nexus-dark px-4 py-2.5 rounded-xl font-bold text-sm disabled:opacity-50">Responder</button>
+                    <div id="adminChatHeader" class="p-3 bg-nexus-dark/70 border-b border-nexus-metal text-xs text-slate-300 flex flex-wrap items-center justify-between gap-2">
+                        <span>Selecciona una conversación.</span>
+                        <div id="adminCreditActions" class="hidden flex items-center gap-1.5">
+                            <button type="button" onclick="awardSelectedSessionCredits()" class="px-2.5 py-1 rounded bg-amber-400 text-nexus-dark font-bold text-[11px]">+ Sumar CB del último pedido</button>
+                        </div>
+                    </div>
+                    <div id="adminMessages" class="flex-1 p-4 overflow-y-auto custom-scroll space-y-3"></div>
+                    <form id="adminReplyForm" class="p-3 bg-nexus-dark border-t border-nexus-cyan/30 flex gap-2">
+                        <input type="text" id="adminReplyInput" disabled placeholder="Responder..." class="flex-1 px-4 py-2.5 rounded-xl bg-nexus-card border border-nexus-metal text-sm text-white">
+                        <button type="submit" id="adminReplyBtn" disabled class="btn-cyber text-nexus-dark px-4 py-2.5 rounded-xl font-bold text-sm">Responder</button>
                     </form>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- ==================== AVISO EMERGENTE (1s + CHIBI OFICIAL) ==================== -->
+    <!-- AVISO CHIBI -->
     <div id="nexusNoticeModal" class="fixed inset-0 z-[90] hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-        <div class="w-full max-w-md rounded-2xl bg-nexus-card border border-nexus-cyan/70 shadow-[0_0_35px_rgba(0,210,255,0.3)] overflow-hidden">
+        <div class="w-full max-w-md rounded-2xl bg-nexus-card border border-nexus-cyan/70 overflow-hidden">
             <div class="px-4 py-3 bg-nexus-dark/95 border-b border-nexus-cyan/25 flex items-center justify-between gap-3">
-                <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-14 h-14 rounded-xl bg-nexus-cyan/15 border border-nexus-cyan/60 flex items-center justify-center shrink-0 overflow-hidden">
-                        <img id="nexusChibiImg" src="assets/chibi-bluenexus.png" alt="Chibi Blue Nexus FF"
-                            onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='chibi-bluenexus.jpg';}else{this.style.display='none';document.getElementById('nexusChibiFallback').classList.remove('hidden');}"
-                            class="w-full h-full object-cover">
-                        <i id="nexusChibiFallback" class="fa-regular fa-gem text-2xl text-nexus-cyan hidden"></i>
-                    </div>
-                    <div class="min-w-0">
-                        <p class="font-gamer text-xs sm:text-sm font-bold text-white truncate">Aviso Importante · Blue Nexus FF</p>
-                        <p class="text-[11px] text-nexus-cyan truncate">Centro de recargas • Venezuela</p>
+                <div class="flex items-center gap-3">
+                    <img src="assets/chibi-bluenexus.png" alt="Chibi" onerror="this.style.display='none'" class="w-12 h-12 rounded-xl object-cover border border-nexus-cyan/60">
+                    <div>
+                        <p class="font-gamer text-xs sm:text-sm font-bold text-white">Aviso Importante · Blue Nexus FF</p>
+                        <p class="text-[11px] text-nexus-cyan">Venezuela • Orden de llegada</p>
                     </div>
                 </div>
-                <button type="button" id="closeNexusNoticeBtn" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-200 flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark"></i></button>
+                <button type="button" id="closeNexusNoticeBtn" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-200"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="p-5 space-y-2.5 text-xs sm:text-sm text-slate-200 leading-relaxed">
-                <p><strong class="text-white">• Cortes de luz:</strong> Somos un centro de recargas en Venezuela; por fallas eléctricas o cortes de luz, las entregas pueden demorar un poco más de lo habitual.</p>
-                <p><strong class="text-white">• Orden de llegada:</strong> Trabajamos con un equipo reducido, por lo que procesamos las recargas por orden de llegada y no podemos movilizarnos tan rápido.</p>
-                <p><strong class="text-white">• Revisa tu ID:</strong> Si colocas un ID equivocado y la recarga se completa, no nos hacemos responsables (salvo que el sistema marque error, en cuyo caso te avisaremos). Rectifica bien antes de enviar.</p>
-                <p><strong class="text-white">• ¿Quieres unirte?</strong> Buscamos apoyo para el equipo: escríbenos por nuestro
-                    <a href="https://www.facebook.com/share/1936JxNr1H/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" class="text-nexus-cyan underline font-semibold hover:text-white">Facebook</a>.
-                </p>
-                <p class="text-emerald-300/95 font-medium pt-1">¡Gracias por tu paciencia y comprensión! Disfruta tu recarga.</p>
-                <button type="button" id="acceptNexusNoticeBtn" class="w-full mt-2 btn-cyber text-nexus-dark font-gamer font-bold text-xs sm:text-sm py-3 rounded-xl">Entendido</button>
+                <p>• Por cortes de luz en Venezuela y equipo reducido, las recargas se atienden por orden de llegada.</p>
+                <p>• Rectifica tu ID: no nos hacemos responsables por IDs erróneos ya recargados (salvo error del sistema).</p>
+                <p>• ¿Quieres sumarte al equipo? Escríbenos a <a href="https://www.facebook.com/share/1936JxNr1H/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" class="text-nexus-cyan underline font-semibold">Facebook</a>.</p>
+                <button type="button" id="acceptNexusNoticeBtn" class="w-full mt-2 btn-cyber text-nexus-dark font-gamer font-bold text-xs py-3 rounded-xl">Entendido</button>
             </div>
         </div>
     </div>
 
-    <!-- ==================== FIREBASE & APP LOGIC ==================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getDatabase, ref, push, set, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+        import { getDatabase, ref, push, set, get, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
+        // CrediBlues escalonados (a mayor recarga, mejor bono)
         const packagesData = [
-            { id: 'pkg_100', diamonds: 100, bonus: 10, bsAmount: 990, img: 'assets/gem-100.png' },
-            { id: 'pkg_310', diamonds: 310, bonus: 31, bsAmount: 2948, img: 'assets/gem-310.png' },
-            { id: 'pkg_520', diamonds: 520, bonus: 52, bsAmount: 4972, img: 'assets/gem-520.png' },
-            { id: 'pkg_1060', diamonds: 1060, bonus: 106, bsAmount: 9350, img: 'assets/gem-1060.png' },
-            { id: 'pkg_2180', diamonds: 2180, bonus: 218, bsAmount: 18535, img: 'assets/gem-2180.png' },
-            { id: 'pkg_5600', diamonds: 5600, bonus: 560, bsAmount: 45100, img: 'assets/gem-5600.png' }
+            { id: 'pkg_100', diamonds: 100, bonus: 10, bsAmount: 990, crediBlues: 100, img: 'assets/gem-100.png' },
+            { id: 'pkg_310', diamonds: 310, bonus: 31, bsAmount: 2948, crediBlues: 330, img: 'assets/gem-310.png' },
+            { id: 'pkg_520', diamonds: 520, bonus: 52, bsAmount: 4972, crediBlues: 580, img: 'assets/gem-520.png' },
+            { id: 'pkg_1060', diamonds: 1060, bonus: 106, bsAmount: 9350, crediBlues: 1200, img: 'assets/gem-1060.png' },
+            { id: 'pkg_2180', diamonds: 2180, bonus: 218, bsAmount: 18535, crediBlues: 2600, img: 'assets/gem-2180.png' },
+            { id: 'pkg_5600', diamonds: 5600, bonus: 560, bsAmount: 45100, crediBlues: 7000, img: 'assets/gem-5600.png' }
+        ];
+
+        const redeemCatalog = [
+            { id: 'free_100', label: '100 + 10 Bono Express (GRATIS)', cost: 1200 },
+            { id: 'free_310', label: '310 + 31 Bono Express (GRATIS)', cost: 3500 },
+            { id: 'free_520', label: '520 + 52 Bono Express (GRATIS)', cost: 5800 }
         ];
 
         const couponsData = {
@@ -607,25 +436,23 @@
         const ADMIN_EMAIL = "arayjosu00@gmail.com";
         const DB_ROOT = 'bluenexusff';
         const ALIAS_STORAGE_KEY = 'bluenexus_client_alias';
-        const COUPON_HINT_DEFAULT = 'Ingresa un código solo si te lo compartieron.';
 
-        let selectedPackage = packagesData[0];
-        let appliedCouponCode = null;
-        let app, db, auth, currentUser = null, userId = null, isAdminAuthenticated = false;
+        let selectedPackage = packagesData[0], appliedCouponCode = null, pendingOrder = null;
+        let app, db, auth, userId = null, isAdminAuthenticated = false;
         let clientAlias = (localStorage.getItem(ALIAS_STORAGE_KEY) || '').trim();
         let isFirebaseActive = false, localMessages = [], adminSelectedSessionId = null;
-        let allMessagesCache = [], allOrdersCache = [], allProfilesCache = {}, welcomeSent = false, pendingOrder = null;
-
-        const adminLoginGate = document.getElementById('adminLoginGate');
-        const adminContent = document.getElementById('adminContent');
-        const adminEmailInput = document.getElementById('adminEmailInput');
-        const adminPasswordInput = document.getElementById('adminPasswordInput');
-        const adminAuthError = document.getElementById('adminAuthError');
-        const adminLogoutBtn = document.getElementById('adminLogoutBtn');
-        const clientAliasForm = document.getElementById('clientAliasForm');
-        const clientAliasInput = document.getElementById('clientAliasInput');
+        let allMessagesCache = [], allOrdersCache = [], allProfilesCache = {}, allCreditsCache = {}, welcomeSent = false;
 
         const formatBs = (n) => `${Math.max(0, Math.round(n))} Bs`;
+        const getUserCrediBlues = (uid = userId) => Number(allCreditsCache?.[uid]?.balance || 0);
+
+        function updateCrediBluesUI() {
+            const bal = getUserCrediBlues();
+            const text = `${bal.toLocaleString('es-VE')} CB`;
+            document.getElementById('headerCrediBlues').textContent = text;
+            document.getElementById('walletCrediBlues').textContent = text;
+            document.getElementById('modalCrediBlues').textContent = text;
+        }
 
         function computePricing(pkg, code) {
             const base = pkg ? pkg.bsAmount : 0;
@@ -637,28 +464,19 @@
 
         function renderPackages() {
             const grid = document.getElementById('packagesGrid');
-            grid.innerHTML = '';
-            packagesData.forEach(pkg => {
-                const isSelected = selectedPackage?.id === pkg.id;
-                const card = document.createElement('button');
-                card.type = 'button';
-                card.onclick = () => selectPackage(pkg.id);
-                card.className = `pkg-square w-full rounded-2xl p-3.5 sm:p-5 flex flex-col items-center justify-between text-center ${isSelected ? 'package-selected' : ''}`;
-                card.innerHTML = `
-                    <span class="price-badge px-4 sm:px-6 py-1.5 rounded-full font-gamer font-black text-sm sm:text-lg tracking-wide">${formatBs(pkg.bsAmount)}</span>
+            grid.innerHTML = packagesData.map(pkg => `
+                <button type="button" onclick="selectPackage('${pkg.id}')" class="pkg-square w-full rounded-2xl p-3.5 sm:p-5 flex flex-col items-center justify-between text-center ${selectedPackage?.id === pkg.id ? 'package-selected' : ''}">
+                    <span class="price-badge px-4 sm:px-6 py-1.5 rounded-full font-gamer font-black text-sm sm:text-lg">${formatBs(pkg.bsAmount)}</span>
                     <div class="h-16 sm:h-20 flex items-center justify-center">
-                        <img src="${pkg.img}" alt="${pkg.diamonds} Diamantes"
-                            onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');"
-                            class="max-h-full w-auto object-contain drop-shadow-[0_0_12px_rgba(0,210,255,0.65)]">
+                        <img src="${pkg.img}" alt="${pkg.diamonds} Diamantes" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');" class="max-h-full w-auto object-contain drop-shadow-[0_0_12px_rgba(0,210,255,0.65)]">
                         <i class="fa-regular fa-gem text-3xl text-nexus-cyan hidden"></i>
                     </div>
                     <div class="space-y-0.5 leading-tight">
-                        <p class="font-bold text-white text-xs sm:text-sm">${pkg.diamonds} Diamantes +</p>
-                        <p class="font-semibold text-nexus-cyan text-xs sm:text-sm">${pkg.bonus} Bono Express</p>
+                        <p class="font-bold text-white text-xs sm:text-sm">${pkg.diamonds} Diamantes + ${pkg.bonus} Bono</p>
+                        <p class="text-[11px] font-semibold text-amber-300">+${pkg.crediBlues} CrediBlues</p>
                     </div>
-                `;
-                grid.appendChild(card);
-            });
+                </button>
+            `).join('');
             updateSelectedPreview();
         }
 
@@ -666,169 +484,82 @@
             if (!selectedPackage) return;
             const p = computePricing(selectedPackage, appliedCouponCode);
             document.getElementById('selectedPkgName').textContent = `${selectedPackage.diamonds} + ${selectedPackage.bonus} Bono Express`;
+            document.getElementById('selectedPkgReward').textContent = `+${selectedPackage.crediBlues} CrediBlues al aprobar`;
             document.getElementById('selectedPkgPrice').textContent = formatBs(p.final);
             const dl = document.getElementById('selectedPkgDiscountLine');
-            if (p.discount > 0) {
-                dl.textContent = `Base ${formatBs(p.base)} · -${formatBs(p.discount)} (${p.couponCode})`;
-                dl.classList.remove('hidden');
-            } else {
-                dl.classList.add('hidden');
-            }
+            if (p.discount > 0) { dl.textContent = `Base ${formatBs(p.base)} · -${formatBs(p.discount)}`; dl.classList.remove('hidden'); }
+            else dl.classList.add('hidden');
             const banner = document.getElementById('finalAmountBanner');
             if (banner) banner.textContent = `Monto a transferir: ${formatBs(p.final)}`;
         }
 
-        window.selectPackage = (id) => {
-            selectedPackage = packagesData.find(p => p.id === id) || packagesData[0];
-            renderPackages();
-            document.getElementById('playerId')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        };
-
+        window.selectPackage = (id) => { selectedPackage = packagesData.find(p => p.id === id) || packagesData[0]; renderPackages(); };
         window.applyCoupon = () => {
-            const input = document.getElementById('couponInput');
-            const status = document.getElementById('couponStatus');
-            const code = (input.value || '').trim().toUpperCase();
-            if (!code || !couponsData[code]) {
-                appliedCouponCode = null;
-                document.getElementById('clearCouponBtn').classList.add('hidden');
-                status.innerHTML = `<span class="text-rose-400">El cupón "${escapeHtml(code)}" no es válido.</span>`;
-                updateSelectedPreview();
-                showToast('Cupón no válido.', true);
-                return;
-            }
+            const code = (document.getElementById('couponInput').value || '').trim().toUpperCase();
+            if (!couponsData[code]) { showToast('Cupón no válido.', true); return; }
             appliedCouponCode = code;
             document.getElementById('clearCouponBtn').classList.remove('hidden');
-            status.innerHTML = `<span class="text-emerald-400 font-semibold">✓ Cupón ${code} aplicado (${couponsData[code].label}).</span>`;
+            document.getElementById('couponStatus').innerHTML = `<span class="text-emerald-400 font-semibold">✓ ${code} (${couponsData[code].label})</span>`;
             updateSelectedPreview();
-            showToast(`Cupón ${code} aplicado`);
         };
+        window.clearCoupon = () => { appliedCouponCode = null; document.getElementById('couponInput').value = ''; document.getElementById('clearCouponBtn').classList.add('hidden'); updateSelectedPreview(); };
 
-        window.clearCoupon = () => {
-            appliedCouponCode = null;
-            document.getElementById('couponInput').value = '';
-            document.getElementById('clearCouponBtn').classList.add('hidden');
-            document.getElementById('couponStatus').textContent = COUPON_HINT_DEFAULT;
-            updateSelectedPreview();
-            showToast('Cupón quitado');
-        };
-
-        function updateAliasUI() {
-            const label = document.getElementById('clientAliasLabel');
-            if (label) label.textContent = clientAlias || 'Sin nombre';
-        }
-
+        function updateAliasUI() { document.getElementById('clientAliasLabel').textContent = clientAlias || 'Sin nombre'; }
         async function saveClientAlias(newAlias) {
             const clean = String(newAlias || '').trim().slice(0, 24);
             if (!clean) return false;
-            clientAlias = clean;
-            localStorage.setItem(ALIAS_STORAGE_KEY, clean);
-            updateAliasUI();
-            if (isFirebaseActive && userId) {
-                try { await set(ref(db, `${DB_ROOT}/users/${userId}`), { alias: clean, updatedAt: Date.now() }); } catch {}
-            }
+            clientAlias = clean; localStorage.setItem(ALIAS_STORAGE_KEY, clean); updateAliasUI();
+            if (isFirebaseActive && userId) { try { await set(ref(db, `${DB_ROOT}/users/${userId}`), { alias: clean, updatedAt: Date.now() }); } catch {} }
             return true;
         }
-
-        window.openAliasBox = () => {
-            clientAliasForm.classList.remove('hidden');
-            clientAliasForm.classList.add('flex');
-            clientAliasInput.value = clientAlias;
-            clientAliasInput.focus();
-        };
-
-        clientAliasForm?.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            if (await saveClientAlias(clientAliasInput.value)) {
-                clientAliasForm.classList.add('hidden');
-                clientAliasForm.classList.remove('flex');
-                showToast(`Nombre guardado: ${clientAlias}`);
-            }
-        });
+        window.openAliasBox = () => { const f = document.getElementById('clientAliasForm'); f.classList.remove('hidden'); f.classList.add('flex'); document.getElementById('clientAliasInput').value = clientAlias; };
+        document.getElementById('clientAliasForm').addEventListener('submit', async (e) => { e.preventDefault(); if (await saveClientAlias(document.getElementById('clientAliasInput').value)) { e.target.classList.add('hidden'); e.target.classList.remove('flex'); showToast('Nombre guardado'); } });
 
         function setAdminLocked(locked) {
-            adminLoginGate?.classList.toggle('hidden', !locked);
-            adminContent?.classList.toggle('hidden', locked);
-            adminContent?.classList.toggle('grid', !locked);
-            adminLogoutBtn?.classList.toggle('hidden', locked);
+            document.getElementById('adminLoginGate').classList.toggle('hidden', !locked);
+            const c = document.getElementById('adminContent');
+            c.classList.toggle('hidden', locked); c.classList.toggle('grid', !locked);
+            document.getElementById('adminLogoutBtn').classList.toggle('hidden', locked);
         }
 
-        adminLoginGate?.addEventListener('submit', async (e) => {
+        document.getElementById('adminLoginGate').addEventListener('submit', async (e) => {
             e.preventDefault();
-            if (!auth) return;
-            adminAuthError.textContent = '';
-            const email = (adminEmailInput.value || '').trim().toLowerCase();
-            const password = adminPasswordInput.value || '';
             try {
-                const cred = await signInWithEmailAndPassword(auth, email, password);
-                if ((cred.user.email || '').toLowerCase() !== ADMIN_EMAIL) {
-                    await signOut(auth);
-                    adminAuthError.textContent = 'Esta cuenta no tiene permisos de administrador.';
-                } else {
-                    adminPasswordInput.value = '';
-                }
-            } catch {
-                adminAuthError.textContent = 'Correo o contraseña incorrectos.';
-            }
+                const cred = await signInWithEmailAndPassword(auth, document.getElementById('adminEmailInput').value.trim().toLowerCase(), document.getElementById('adminPasswordInput').value);
+                if ((cred.user.email || '').toLowerCase() !== ADMIN_EMAIL) { await signOut(auth); document.getElementById('adminAuthError').textContent = 'Sin permisos.'; }
+            } catch { document.getElementById('adminAuthError').textContent = 'Credenciales inválidas.'; }
         });
 
-        adminLogoutBtn?.addEventListener('click', async () => {
-            if (!auth) return;
-            await signOut(auth);
-            const cred = await signInAnonymously(auth).catch(() => null);
-            if (cred?.user) { currentUser = cred.user; userId = cred.user.uid; document.getElementById('sessionIdDisplay').textContent = userId.slice(0, 8); }
-            showToast('Sesión de administrador cerrada');
-        });
+        document.getElementById('adminLogoutBtn').addEventListener('click', async () => { await signOut(auth); const cred = await signInAnonymously(auth).catch(() => null); if (cred?.user) userId = cred.user.uid; });
 
         async function initFirebase() {
             try {
-                app = initializeApp(firebaseConfig);
-                db = getDatabase(app);
-                auth = getAuth(app);
-                isFirebaseActive = true;
-
+                app = initializeApp(firebaseConfig); db = getDatabase(app); auth = getAuth(app); isFirebaseActive = true;
                 onAuthStateChanged(auth, async (user) => {
-                    if (!user) {
-                        isAdminAuthenticated = false;
-                        setAdminLocked(true);
-                        adminSelectedSessionId = null;
-                        renderAdminView();
-                        const cred = await signInAnonymously(auth).catch(() => null);
-                        if (cred?.user) { currentUser = cred.user; userId = cred.user.uid; document.getElementById('sessionIdDisplay').textContent = userId.slice(0, 8); }
-                        return;
-                    }
-                    currentUser = user;
+                    if (!user) { isAdminAuthenticated = false; setAdminLocked(true); const cred = await signInAnonymously(auth).catch(() => null); if (cred?.user) userId = cred.user.uid; return; }
                     isAdminAuthenticated = Boolean(!user.isAnonymous && (user.email || '').toLowerCase() === ADMIN_EMAIL);
                     setAdminLocked(!isAdminAuthenticated);
-                    if (user.isAnonymous) {
-                        userId = user.uid;
-                        document.getElementById('sessionIdDisplay').textContent = userId.slice(0, 8);
-                        if (clientAlias) saveClientAlias(clientAlias);
-                    }
+                    if (user.isAnonymous) { userId = user.uid; document.getElementById('sessionIdDisplay').textContent = userId.slice(0, 8); if (clientAlias) saveClientAlias(clientAlias); }
+                    updateCrediBluesUI();
                     if (isAdminAuthenticated) renderAdminView();
                 });
-
-                const cred = await signInAnonymously(auth);
-                currentUser = cred.user;
-                userId = currentUser.uid;
+                const cred = await signInAnonymously(auth); userId = cred.user.uid;
                 document.getElementById('sessionIdDisplay').textContent = userId.slice(0, 8);
                 if (clientAlias) saveClientAlias(clientAlias);
                 subscribeToRealtimeData();
-            } catch {
-                userId = 'local_' + Math.random().toString(36).slice(2, 10);
-                document.getElementById('sessionIdDisplay').textContent = userId;
-                addLocalSystemWelcome();
-            }
+            } catch { userId = 'local_' + Math.random().toString(36).slice(2, 8); document.getElementById('sessionIdDisplay').textContent = userId; addLocalSystemWelcome(); }
         }
 
         function subscribeToRealtimeData() {
             onValue(ref(db, `${DB_ROOT}/users`), (s) => { allProfilesCache = s.val() || {}; if (isAdminAuthenticated) renderAdminView(); });
+            onValue(ref(db, `${DB_ROOT}/credits`), (s) => { allCreditsCache = s.val() || {}; updateCrediBluesUI(); });
             onValue(ref(db, `${DB_ROOT}/messages`), (s) => {
                 const raw = s.val() || {};
                 allMessagesCache = Object.entries(raw).map(([id, d]) => ({ id, ...d })).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
                 const myMsgs = allMessagesCache.filter(m => m.sessionId === userId);
                 renderClientMessages(myMsgs);
                 if (isAdminAuthenticated) renderAdminView();
-                if (!myMsgs.length && !welcomeSent) { welcomeSent = true; sendMessageInternal(userId, 'bot', '¡Hola! Bienvenido a BLUE NEXUS FF. Envíanos tu referencia de Pago Móvil en Bs por aquí.'); }
+                if (!myMsgs.length && !welcomeSent) { welcomeSent = true; sendMessageInternal(userId, 'bot', '¡Hola! Bienvenido a BLUE NEXUS FF. Gana CrediBlues en cada recarga.'); }
             });
             onValue(ref(db, `${DB_ROOT}/orders`), (s) => {
                 const raw = s.val() || {};
@@ -837,45 +568,32 @@
             });
         }
 
-        function addLocalSystemWelcome() {
-            localMessages.push({ sessionId: userId, sender: 'bot', text: '¡Hola! Bienvenido a BLUE NEXUS FF.', createdAt: Date.now() });
-            allMessagesCache = [...localMessages];
-            renderClientMessages(localMessages);
-        }
+        function addLocalSystemWelcome() { localMessages.push({ sessionId: userId, sender: 'bot', text: '¡Hola! Bienvenido a BLUE NEXUS FF.', createdAt: Date.now() }); renderClientMessages(localMessages); }
 
         async function sendMessageInternal(sessionId, sender, text) {
             const payload = { sessionId, alias: sender === 'client' ? (clientAlias || 'Cliente') : null, sender, text, createdAt: Date.now() };
             if (isFirebaseActive && db) await push(ref(db, `${DB_ROOT}/messages`), payload);
-            else { localMessages.push(payload); allMessagesCache = [...localMessages]; renderClientMessages(localMessages.filter(m => m.sessionId === userId)); }
+            else { localMessages.push(payload); renderClientMessages(localMessages.filter(m => m.sessionId === userId)); }
         }
 
         document.getElementById('orderForm').addEventListener('submit', (e) => {
             e.preventDefault();
-            const pId = (document.getElementById('playerId').value || '').replace(/\D/g, '');
-            const cId = (document.getElementById('confirmPlayerId').value || '').replace(/\D/g, '');
-            const nick = (document.getElementById('playerNick').value || '').trim() || 'No indicado';
+            const pId = document.getElementById('playerId').value.replace(/\D/g, '');
+            const cId = document.getElementById('confirmPlayerId').value.replace(/\D/g, '');
+            const nick = document.getElementById('playerNick').value.trim() || 'No indicado';
             const pricing = computePricing(selectedPackage, appliedCouponCode);
-            if (!pId || pId !== cId) { showToast('Verifica que ambos IDs sean numéricos y coincidan.', true); return; }
+            if (!pId || pId !== cId) { showToast('Verifica que ambos IDs coincidan.', true); return; }
             if (!clientAlias && nick !== 'No indicado') saveClientAlias(nick);
             pendingOrder = {
-                sessionId: userId || ('local_' + Date.now()),
-                alias: clientAlias || nick,
-                packageName: `${selectedPackage.diamonds} + ${selectedPackage.bonus} Bono Express`,
-                basePriceBs: pricing.base,
-                discountBs: pricing.discount,
-                finalPriceBs: pricing.final,
-                couponCode: pricing.couponCode || 'Ninguno',
-                playerId: pId,
-                playerNick: nick,
-                paymentMethod: 'Pago Móvil (Bs)',
-                status: 'Pendiente',
-                createdAt: Date.now()
+                sessionId: userId, alias: clientAlias || nick, packageName: `${selectedPackage.diamonds} + ${selectedPackage.bonus} Bono Express`,
+                basePriceBs: pricing.base, discountBs: pricing.discount, finalPriceBs: pricing.final,
+                rewardCrediBlues: selectedPackage.crediBlues, couponCode: pricing.couponCode || 'Ninguno',
+                playerId: pId, playerNick: nick, paymentMethod: 'Pago Móvil (Bs)', status: 'Pendiente', createdAt: Date.now()
             };
             const pm = document.getElementById('pagoMovilSection');
             pm.classList.remove('hidden');
             requestAnimationFrame(() => { pm.classList.remove('opacity-0', 'translate-y-4'); pm.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
             updateSelectedPreview();
-            showToast('¡ID validado!');
         });
 
         window.submitPaymentToChat = async () => {
@@ -883,137 +601,113 @@
             const pId = (document.getElementById('playerId')?.value || '').replace(/\D/g, '');
             const cId = (document.getElementById('confirmPlayerId')?.value || '').replace(/\D/g, '');
             const nick = (document.getElementById('playerNick')?.value || '').trim() || 'No indicado';
-            const refCode = (document.getElementById('paymentRef')?.value || '').trim() || 'Pendiente por enviar';
+            const refCode = (document.getElementById('paymentRef')?.value || '').trim() || 'Pendiente';
             const pricing = computePricing(selectedPackage, appliedCouponCode);
-
-            if (!pId || pId !== cId) {
-                showToast('Verifica que ambos IDs sean numéricos y coincidan.', true);
-                document.getElementById('playerId')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                return;
-            }
-
-            if (!clientAlias && nick !== 'No indicado') {
-                await saveClientAlias(nick);
-            }
-
-            const activeSessionId = userId || pendingOrder?.sessionId || ('local_' + Date.now());
-            const activeAlias = clientAlias || nick;
+            if (!pId || pId !== cId) { showToast('Verifica ambos IDs.', true); return; }
+            if (!clientAlias && nick !== 'No indicado') await saveClientAlias(nick);
+            const activeSid = userId || pendingOrder?.sessionId || ('local_' + Date.now());
             const order = {
-                ...(pendingOrder || {}),
-                sessionId: activeSessionId,
-                alias: activeAlias,
+                ...(pendingOrder || {}), sessionId: activeSid, alias: clientAlias || nick,
                 packageName: `${selectedPackage.diamonds} + ${selectedPackage.bonus} Bono Express`,
-                basePriceBs: pricing.base,
-                discountBs: pricing.discount,
-                finalPriceBs: pricing.final,
-                couponCode: pricing.couponCode || 'Ninguno',
-                playerId: pId,
-                playerNick: nick,
-                paymentMethod: 'Pago Móvil (Bs)',
-                reference: refCode,
-                status: 'Pendiente',
-                createdAt: Date.now()
+                basePriceBs: pricing.base, discountBs: pricing.discount, finalPriceBs: pricing.final,
+                rewardCrediBlues: selectedPackage.crediBlues, couponCode: pricing.couponCode || 'Ninguno',
+                playerId: pId, playerNick: nick, paymentMethod: 'Pago Móvil (Bs)', reference: refCode, status: 'Pendiente', createdAt: Date.now()
             };
-
             if (btn) btn.disabled = true;
             try {
-                if (isFirebaseActive && db) {
-                    await push(ref(db, `${DB_ROOT}/orders`), order);
-                }
-                await sendMessageInternal(
-                    activeSessionId,
-                    'client',
-                    `🚀 NUEVO PEDIDO\n• Cliente: ${order.alias}\n• Paquete: ${order.packageName}\n• Base: ${formatBs(order.basePriceBs)}\n• Cupón: ${order.couponCode} (-${formatBs(order.discountBs)})\n• Total: ${formatBs(order.finalPriceBs)}\n• ID FF: ${order.playerId}\n• Ref: ${order.reference}`
-                );
-                openChatModal();
-                showToast('¡Pedido enviado al chat!');
-            } catch (err) {
-                console.error('Error al enviar pedido:', err);
-                openChatModal();
-                showToast('No se pudo guardar en la nube; revisa conexión o reglas.', true);
-            } finally {
-                if (btn) btn.disabled = false;
-            }
+                if (isFirebaseActive && db) await push(ref(db, `${DB_ROOT}/orders`), order);
+                await sendMessageInternal(activeSid, 'client', `🚀 NUEVO PEDIDO\n• Cliente: ${order.alias}\n• Paquete: ${order.packageName}\n• Total: ${formatBs(order.finalPriceBs)}\n• Premio: +${order.rewardCrediBlues} CrediBlues\n• ID FF: ${order.playerId}\n• Ref: ${order.reference}`);
+                openChatModal(); showToast('¡Pedido enviado al chat!');
+            } catch { openChatModal(); showToast('Error al guardar en la nube.', true); }
+            finally { if (btn) btn.disabled = false; }
+        };
+
+        window.openRedeemModal = () => {
+            const bal = getUserCrediBlues();
+            const pId = (document.getElementById('playerId')?.value || '').replace(/\D/g, '');
+            document.getElementById('modalCrediBlues').textContent = `${bal.toLocaleString('es-VE')} CB`;
+            document.getElementById('redeemOptions').innerHTML = redeemCatalog.map(item => {
+                const ok = bal >= item.cost;
+                return `<div class="p-3 rounded-xl bg-nexus-dark border ${ok ? 'border-amber-400/50' : 'border-slate-800 opacity-60'} flex items-center justify-between gap-2">
+                    <div><p class="text-xs font-bold text-white">${item.label}</p><p class="text-[11px] text-amber-300">${item.cost} CrediBlues</p></div>
+                    <button type="button" ${ok ? `onclick="redeemCredits('${item.id}')"` : 'disabled'} class="px-3 py-1.5 rounded-lg ${ok ? 'bg-amber-400 text-nexus-dark font-bold' : 'bg-slate-800 text-slate-500'} text-xs">Canjear</button>
+                </div>`;
+            }).join('');
+            const m = document.getElementById('redeemModal'); m.classList.remove('hidden'); m.classList.add('flex');
+            if (!pId) showToast('Tip: escribe tu ID de Free Fire antes de canjear.', true);
+        };
+        window.closeRedeemModal = () => { const m = document.getElementById('redeemModal'); m.classList.add('hidden'); m.classList.remove('flex'); };
+
+        window.redeemCredits = async (id) => {
+            const item = redeemCatalog.find(r => r.id === id);
+            const pId = (document.getElementById('playerId')?.value || '').replace(/\D/g, '');
+            if (!item || !userId || !isFirebaseActive) return;
+            if (!/^\d+$/.test(pId)) { showToast('Ingresa tu ID de Free Fire primero.', true); return; }
+            const snap = await get(ref(db, `${DB_ROOT}/credits/${userId}`));
+            const current = Number(snap.val()?.balance || 0);
+            if (current < item.cost) { showToast('Saldo insuficiente.', true); return; }
+            await set(ref(db, `${DB_ROOT}/credits/${userId}`), { balance: current - item.cost, updatedAt: Date.now() });
+            await push(ref(db, `${DB_ROOT}/orders`), {
+                sessionId: userId, alias: clientAlias || 'Cliente', packageName: item.label,
+                basePriceBs: 0, discountBs: 0, finalPriceBs: 0, spentCrediBlues: item.cost,
+                playerId: pId, paymentMethod: 'Canje CrediBlues (Gratis)', status: 'Canje Pendiente', createdAt: Date.now()
+            });
+            await sendMessageInternal(userId, 'client', `🪙 CANJE CREDI-BLUES\n• Paquete: ${item.label}\n• Costo: -${item.cost} CB\n• ID FF: ${pId}`);
+            closeRedeemModal(); openChatModal(); showToast('¡Canje enviado al chat!');
+        };
+
+        window.awardSelectedSessionCredits = async () => {
+            if (!isAdminAuthenticated || !adminSelectedSessionId || !isFirebaseActive) return;
+            const ord = allOrdersCache.find(o => o.sessionId === adminSelectedSessionId && Number(o.rewardCrediBlues || 0) > 0);
+            const reward = Number(ord?.rewardCrediBlues || 100);
+            const snap = await get(ref(db, `${DB_ROOT}/credits/${adminSelectedSessionId}`));
+            const next = Number(snap.val()?.balance || 0) + reward;
+            await set(ref(db, `${DB_ROOT}/credits/${adminSelectedSessionId}`), { balance: next, updatedAt: Date.now() });
+            await sendMessageInternal(adminSelectedSessionId, 'admin', `🎉 ¡Recarga aprobada! Se acreditaron +${reward} CrediBlues a tu bóveda (Saldo: ${next} CB).`);
+            showToast(`+${reward} CB acreditados`);
         };
 
         document.getElementById('chatForm').addEventListener('submit', async (e) => {
             e.preventDefault();
-            const inp = document.getElementById('chatInput');
-            const t = inp.value.trim();
-            if (!t) return;
-            inp.value = '';
-            await sendMessageInternal(userId || ('local_' + Date.now()), 'client', t);
+            const inp = document.getElementById('chatInput'); const t = inp.value.trim(); if (!t) return;
+            inp.value = ''; await sendMessageInternal(userId, 'client', t);
         });
-
-        window.quickClientMsg = (t) => { const inp = document.getElementById('chatInput'); inp.value = t; inp.focus(); };
 
         function renderClientMessages(msgs) {
             const box = document.getElementById('chatMessages');
-            box.innerHTML = msgs.map(m => `
-                <div class="flex ${m.sender === 'client' ? 'justify-end' : 'justify-start'}">
-                    <div class="max-w-[85%] px-4 py-2.5 rounded-2xl text-sm whitespace-pre-line ${m.sender === 'client' ? 'bg-gradient-to-r from-nexus-blue to-nexus-cyan text-nexus-dark font-medium' : m.sender === 'admin' ? 'bg-emerald-950/80 border border-emerald-500/50 text-emerald-100' : 'bg-nexus-dark border border-nexus-cyan/30 text-slate-200'}">${escapeHtml(m.text)}</div>
-                </div>
-            `).join('');
+            box.innerHTML = msgs.map(m => `<div class="flex ${m.sender === 'client' ? 'justify-end' : 'justify-start'}"><div class="max-w-[85%] px-4 py-2.5 rounded-2xl text-sm whitespace-pre-line ${m.sender === 'client' ? 'bg-gradient-to-r from-nexus-blue to-nexus-cyan text-nexus-dark font-medium' : m.sender === 'admin' ? 'bg-emerald-950/80 border border-emerald-500/50 text-emerald-100' : 'bg-nexus-dark border border-nexus-cyan/30 text-slate-200'}">${escapeHtml(m.text)}</div></div>`).join('');
             box.scrollTop = box.scrollHeight;
         }
 
         function getSessionName(sid, ord, sMsgs) {
-            const profileAlias = allProfilesCache?.[sid]?.alias;
-            const msgAlias = [...sMsgs].reverse().find(m => m.sender === 'client' && m.alias && m.alias !== 'Cliente')?.alias;
-            return (
-                profileAlias ||
-                msgAlias ||
-                (ord?.alias && ord.alias !== 'Cliente' ? ord.alias : null) ||
-                (ord?.playerNick && ord.playerNick !== 'No indicado' ? ord.playerNick : null) ||
-                `Cliente ${sid.slice(0, 6)}`
-            );
+            return allProfilesCache?.[sid]?.alias || [...sMsgs].reverse().find(m => m.sender === 'client' && m.alias && m.alias !== 'Cliente')?.alias || (ord?.alias && ord.alias !== 'Cliente' ? ord.alias : null) || `Cliente ${sid.slice(0, 6)}`;
         }
 
         function renderAdminView() {
             if (!isAdminAuthenticated) return;
             const sids = Array.from(new Set([...allOrdersCache.map(o => o.sessionId), ...allMessagesCache.map(m => m.sessionId)]));
             document.getElementById('adminCount').textContent = sids.length;
-            const list = document.getElementById('adminConversationsList');
-            list.innerHTML = sids.map(sid => {
+            document.getElementById('adminConversationsList').innerHTML = sids.map(sid => {
                 const ord = allOrdersCache.find(o => o.sessionId === sid);
                 const sMsgs = allMessagesCache.filter(m => m.sessionId === sid);
-                const name = getSessionName(sid, ord, sMsgs);
+                const bal = Number(allCreditsCache?.[sid]?.balance || 0);
                 return `<button type="button" onclick="selectAdminSession('${sid}')" class="w-full text-left p-3 rounded-xl border ${adminSelectedSessionId === sid ? 'border-nexus-cyan bg-nexus-cyan/15' : 'border-nexus-metal bg-nexus-card/80'}">
-                    <p class="text-xs font-bold text-nexus-cyan truncate">${escapeHtml(name)}</p>
-                    <p class="text-[10px] text-slate-400 font-mono mt-0.5">ID: ${sid.slice(0, 8)}</p>
+                    <div class="flex justify-between gap-2"><p class="text-xs font-bold text-nexus-cyan truncate">${escapeHtml(getSessionName(sid, ord, sMsgs))}</p><span class="text-[10px] text-amber-300 font-bold">${bal} CB</span></div>
                     ${ord ? `<p class="text-xs text-white mt-0.5">FF ${escapeHtml(ord.playerId)} • ${formatBs(ord.finalPriceBs)}</p>` : ''}
                 </button>`;
             }).join('');
             if (adminSelectedSessionId) {
                 const ord = allOrdersCache.find(o => o.sessionId === adminSelectedSessionId);
                 const msgs = allMessagesCache.filter(m => m.sessionId === adminSelectedSessionId);
-                const activeName = getSessionName(adminSelectedSessionId, ord, msgs);
-                document.getElementById('adminChatHeader').textContent = `${activeName} · Sesión: ${adminSelectedSessionId.slice(0, 8)}`;
-                document.getElementById('adminMessages').innerHTML = msgs.map(m => `
-                    <div class="flex ${m.sender === 'admin' ? 'justify-end' : 'justify-start'}">
-                        <div class="max-w-[85%] px-3.5 py-2 rounded-xl text-xs sm:text-sm whitespace-pre-line ${m.sender === 'admin' ? 'bg-emerald-600 text-white' : 'bg-nexus-card border border-nexus-cyan/40 text-white'}">${escapeHtml(m.text)}</div>
-                    </div>
-                `).join('');
+                const bal = Number(allCreditsCache?.[adminSelectedSessionId]?.balance || 0);
+                document.getElementById('adminChatHeader').firstElementChild.textContent = `${getSessionName(adminSelectedSessionId, ord, msgs)} · ${bal} CB`;
+                document.getElementById('adminCreditActions').classList.remove('hidden');
+                document.getElementById('adminMessages').innerHTML = msgs.map(m => `<div class="flex ${m.sender === 'admin' ? 'justify-end' : 'justify-start'}"><div class="max-w-[85%] px-3.5 py-2 rounded-xl text-xs sm:text-sm whitespace-pre-line ${m.sender === 'admin' ? 'bg-emerald-600 text-white' : 'bg-nexus-card border border-nexus-cyan/40 text-white'}">${escapeHtml(m.text)}</div></div>`).join('');
             }
         }
 
-        window.selectAdminSession = (sid) => {
-            if (!isAdminAuthenticated) return;
-            adminSelectedSessionId = sid;
-            document.getElementById('adminReplyInput').disabled = false;
-            document.getElementById('adminReplyBtn').disabled = false;
-            renderAdminView();
-        };
-
-        document.getElementById('adminReplyForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            if (!isAdminAuthenticated || !adminSelectedSessionId) return;
-            const inp = document.getElementById('adminReplyInput');
-            const t = inp.value.trim();
-            if (!t) return;
-            inp.value = '';
-            await sendMessageInternal(adminSelectedSessionId, 'admin', t);
-        });
+        window.selectAdminSession = (sid) => { if (!isAdminAuthenticated) return; adminSelectedSessionId = sid; document.getElementById('adminReplyInput').disabled = false; document.getElementById('adminReplyBtn').disabled = false; renderAdminView(); };
+        document.getElementById('adminReplyForm').addEventListener('submit', async (e) => { e.preventDefault(); if (!isAdminAuthenticated || !adminSelectedSessionId) return; const inp = document.getElementById('adminReplyInput'); const t = inp.value.trim(); if (!t) return; inp.value = ''; await sendMessageInternal(adminSelectedSessionId, 'admin', t); });
 
         (() => {
             const modal = document.getElementById('nexusNoticeModal');
@@ -1028,31 +722,17 @@
         window.openAdminModal = () => { const m = document.getElementById('adminModal'); m.classList.remove('hidden'); m.classList.add('flex'); setAdminLocked(!isAdminAuthenticated); if (isAdminAuthenticated) renderAdminView(); };
         window.closeAdminModal = () => { const m = document.getElementById('adminModal'); m.classList.add('hidden'); m.classList.remove('flex'); };
         window.copyText = (txt, msg) => { navigator.clipboard?.writeText(txt); showToast(msg); };
-
-        function showToast(msg, err = false) {
-            const t = document.getElementById('toast');
-            document.getElementById('toastMsg').textContent = msg;
-            document.getElementById('toastIcon').className = err ? 'fa-solid fa-circle-exclamation text-rose-400' : 'fa-solid fa-circle-check text-nexus-cyan';
-            t.classList.remove('hidden'); t.classList.add('flex');
-            setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 2800);
-        }
+        function showToast(msg, err = false) { const t = document.getElementById('toast'); document.getElementById('toastMsg').textContent = msg; document.getElementById('toastIcon').className = err ? 'fa-solid fa-circle-exclamation text-rose-400' : 'fa-solid fa-circle-check text-nexus-cyan'; t.classList.remove('hidden'); t.classList.add('flex'); setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 2800); }
         function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
         function initStars() {
-            const canvas = document.getElementById('bgCanvas');
-            const ctx = canvas.getContext('2d');
-            let w, h, stars = [];
-            const resize = () => { w = canvas.width = innerWidth; h = canvas.height = innerHeight; stars = Array.from({ length: 70 }, () => ({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 1.5 + 0.5, vx: (Math.random() - 0.5) * 0.25, vy: (Math.random() - 0.5) * 0.25 })); };
-            const draw = () => {
-                ctx.clearRect(0, 0, w, h);
-                ctx.fillStyle = 'rgba(0, 210, 255, 0.65)';
-                stars.forEach(s => { s.x += s.vx; s.y += s.vy; if (s.x < 0 || s.x > w) s.vx *= -1; if (s.y < 0 || s.y > h) s.vy *= -1; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill(); });
-                requestAnimationFrame(draw);
-            };
+            const canvas = document.getElementById('bgCanvas'), ctx = canvas.getContext('2d'); let w, h, stars = [];
+            const resize = () => { w = canvas.width = innerWidth; h = canvas.height = innerHeight; stars = Array.from({ length: 65 }, () => ({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 1.5 + 0.5, vx: (Math.random() - 0.5) * 0.25, vy: (Math.random() - 0.5) * 0.25 })); };
+            const draw = () => { ctx.clearRect(0, 0, w, h); ctx.fillStyle = 'rgba(0, 210, 255, 0.65)'; stars.forEach(s => { s.x += s.vx; s.y += s.vy; if (s.x < 0 || s.x > w) s.vx *= -1; if (s.y < 0 || s.y > h) s.vy *= -1; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill(); }); requestAnimationFrame(draw); };
             addEventListener('resize', resize); resize(); draw();
         }
 
-        updateAliasUI(); renderPackages(); initStars(); initFirebase();
+        updateAliasUI(); renderPackages(); updateCrediBluesUI(); initStars(); initFirebase();
     </script>
 </body>
 </html>
