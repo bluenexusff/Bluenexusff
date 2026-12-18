@@ -307,6 +307,7 @@
             </div>
             <p class="text-xs text-slate-300">Saldo disponible: <strong id="modalCrediBlues" class="text-amber-300">0 CB</strong></p>
             <div id="redeemOptions" class="space-y-2.5"></div>
+            <p class="text-[11px] text-slate-400">Tu solicitud llega al chat para que el admin verifique y descuente tus CrediBlues.</p>
         </div>
     </div>
 
@@ -442,6 +443,7 @@
         let clientAlias = (localStorage.getItem(ALIAS_STORAGE_KEY) || '').trim();
         let isFirebaseActive = false, localMessages = [], adminSelectedSessionId = null;
         let allMessagesCache = [], allOrdersCache = [], allProfilesCache = {}, allCreditsCache = {}, welcomeSent = false;
+        let clientCreditsUnsub = null;
 
         const formatBs = (n) => `${Math.max(0, Math.round(n))} Bs`;
         const getUserCrediBlues = (uid = userId) => Number(allCreditsCache?.[uid]?.balance || 0);
@@ -449,9 +451,12 @@
         function updateCrediBluesUI() {
             const bal = getUserCrediBlues();
             const text = `${bal.toLocaleString('es-VE')} CB`;
-            document.getElementById('headerCrediBlues').textContent = text;
-            document.getElementById('walletCrediBlues').textContent = text;
-            document.getElementById('modalCrediBlues').textContent = text;
+            const headerEl = document.getElementById('headerCrediBlues');
+            const walletEl = document.getElementById('walletCrediBlues');
+            const modalEl = document.getElementById('modalCrediBlues');
+            if (headerEl) headerEl.textContent = text;
+            if (walletEl) walletEl.textContent = text;
+            if (modalEl) modalEl.textContent = text;
         }
 
         function computePricing(pkg, code) {
@@ -532,27 +537,71 @@
 
         document.getElementById('adminLogoutBtn').addEventListener('click', async () => { await signOut(auth); const cred = await signInAnonymously(auth).catch(() => null); if (cred?.user) userId = cred.user.uid; });
 
+        function bindCreditsListener() {
+            if (!isFirebaseActive || !db) return;
+            if (typeof clientCreditsUnsub === 'function') {
+                clientCreditsUnsub();
+                clientCreditsUnsub = null;
+            }
+            if (isAdminAuthenticated) {
+                clientCreditsUnsub = onValue(
+                    ref(db, `${DB_ROOT}/credits`),
+                    (s) => {
+                        allCreditsCache = s.val() || {};
+                        updateCrediBluesUI();
+                        renderAdminView();
+                    },
+                    (err) => console.error('Admin credits listener:', err)
+                );
+            } else if (userId) {
+                clientCreditsUnsub = onValue(
+                    ref(db, `${DB_ROOT}/credits/${userId}`),
+                    (s) => {
+                        allCreditsCache[userId] = s.val() || { balance: 0 };
+                        updateCrediBluesUI();
+                    },
+                    (err) => console.error('Client credits listener:', err)
+                );
+            }
+        }
+
         async function initFirebase() {
             try {
                 app = initializeApp(firebaseConfig); db = getDatabase(app); auth = getAuth(app); isFirebaseActive = true;
                 onAuthStateChanged(auth, async (user) => {
-                    if (!user) { isAdminAuthenticated = false; setAdminLocked(true); const cred = await signInAnonymously(auth).catch(() => null); if (cred?.user) userId = cred.user.uid; return; }
+                    if (!user) {
+                        isAdminAuthenticated = false;
+                        setAdminLocked(true);
+                        const cred = await signInAnonymously(auth).catch(() => null);
+                        if (cred?.user) userId = cred.user.uid;
+                        bindCreditsListener();
+                        return;
+                    }
                     isAdminAuthenticated = Boolean(!user.isAnonymous && (user.email || '').toLowerCase() === ADMIN_EMAIL);
                     setAdminLocked(!isAdminAuthenticated);
-                    if (user.isAnonymous) { userId = user.uid; document.getElementById('sessionIdDisplay').textContent = userId.slice(0, 8); if (clientAlias) saveClientAlias(clientAlias); }
+                    if (user.isAnonymous) {
+                        userId = user.uid;
+                        document.getElementById('sessionIdDisplay').textContent = userId.slice(0, 8);
+                        if (clientAlias) saveClientAlias(clientAlias);
+                    }
+                    bindCreditsListener();
                     updateCrediBluesUI();
                     if (isAdminAuthenticated) renderAdminView();
                 });
-                const cred = await signInAnonymously(auth); userId = cred.user.uid;
+                const cred = await signInAnonymously(auth);
+                userId = cred.user.uid;
                 document.getElementById('sessionIdDisplay').textContent = userId.slice(0, 8);
                 if (clientAlias) saveClientAlias(clientAlias);
                 subscribeToRealtimeData();
-            } catch { userId = 'local_' + Math.random().toString(36).slice(2, 8); document.getElementById('sessionIdDisplay').textContent = userId; addLocalSystemWelcome(); }
+            } catch {
+                userId = 'local_' + Math.random().toString(36).slice(2, 8);
+                document.getElementById('sessionIdDisplay').textContent = userId;
+                addLocalSystemWelcome();
+            }
         }
 
         function subscribeToRealtimeData() {
             onValue(ref(db, `${DB_ROOT}/users`), (s) => { allProfilesCache = s.val() || {}; if (isAdminAuthenticated) renderAdminView(); });
-            onValue(ref(db, `${DB_ROOT}/credits`), (s) => { allCreditsCache = s.val() || {}; updateCrediBluesUI(); });
             onValue(ref(db, `${DB_ROOT}/messages`), (s) => {
                 const raw = s.val() || {};
                 allMessagesCache = Object.entries(raw).map(([id, d]) => ({ id, ...d })).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
@@ -566,6 +615,7 @@
                 allOrdersCache = Object.entries(raw).map(([id, d]) => ({ id, ...d })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
                 if (isAdminAuthenticated) renderAdminView();
             });
+            bindCreditsListener();
         }
 
         function addLocalSystemWelcome() { localMessages.push({ sessionId: userId, sender: 'bot', text: '¡Hola! Bienvenido a BLUE NEXUS FF.', createdAt: Date.now() }); renderClientMessages(localMessages); }
@@ -622,7 +672,16 @@
             finally { if (btn) btn.disabled = false; }
         };
 
-        window.openRedeemModal = () => {
+        window.openRedeemModal = async () => {
+            if (isFirebaseActive && db && userId) {
+                try {
+                    const snap = await get(ref(db, `${DB_ROOT}/credits/${userId}`));
+                    allCreditsCache[userId] = snap.val() || { balance: 0 };
+                    updateCrediBluesUI();
+                } catch (err) {
+                    console.error('Error leyendo CrediBlues:', err);
+                }
+            }
             const bal = getUserCrediBlues();
             const pId = (document.getElementById('playerId')?.value || '').replace(/\D/g, '');
             document.getElementById('modalCrediBlues').textContent = `${bal.toLocaleString('es-VE')} CB`;
@@ -643,28 +702,60 @@
             const pId = (document.getElementById('playerId')?.value || '').replace(/\D/g, '');
             if (!item || !userId || !isFirebaseActive) return;
             if (!/^\d+$/.test(pId)) { showToast('Ingresa tu ID de Free Fire primero.', true); return; }
-            const snap = await get(ref(db, `${DB_ROOT}/credits/${userId}`));
-            const current = Number(snap.val()?.balance || 0);
+            const current = getUserCrediBlues(userId);
             if (current < item.cost) { showToast('Saldo insuficiente.', true); return; }
-            await set(ref(db, `${DB_ROOT}/credits/${userId}`), { balance: current - item.cost, updatedAt: Date.now() });
-            await push(ref(db, `${DB_ROOT}/orders`), {
-                sessionId: userId, alias: clientAlias || 'Cliente', packageName: item.label,
-                basePriceBs: 0, discountBs: 0, finalPriceBs: 0, spentCrediBlues: item.cost,
-                playerId: pId, paymentMethod: 'Canje CrediBlues (Gratis)', status: 'Canje Pendiente', createdAt: Date.now()
-            });
-            await sendMessageInternal(userId, 'client', `🪙 CANJE CREDI-BLUES\n• Paquete: ${item.label}\n• Costo: -${item.cost} CB\n• ID FF: ${pId}`);
-            closeRedeemModal(); openChatModal(); showToast('¡Canje enviado al chat!');
+            try {
+                await push(ref(db, `${DB_ROOT}/orders`), {
+                    sessionId: userId, alias: clientAlias || 'Cliente', packageName: item.label,
+                    basePriceBs: 0, discountBs: 0, finalPriceBs: 0, spentCrediBlues: item.cost,
+                    playerId: pId, paymentMethod: 'Canje CrediBlues (Gratis)', status: 'Canje Pendiente', createdAt: Date.now()
+                });
+                await sendMessageInternal(userId, 'client', `🪙 SOLICITUD DE CANJE CREDI-BLUES\n• Paquete: ${item.label}\n• Costo: -${item.cost} CB\n• ID FF: ${pId}`);
+                closeRedeemModal(); openChatModal(); showToast('¡Solicitud de canje enviada al chat!');
+            } catch (err) {
+                console.error('Error al solicitar canje:', err);
+                showToast('No se pudo enviar el canje.', true);
+            }
         };
 
         window.awardSelectedSessionCredits = async () => {
-            if (!isAdminAuthenticated || !adminSelectedSessionId || !isFirebaseActive) return;
-            const ord = allOrdersCache.find(o => o.sessionId === adminSelectedSessionId && Number(o.rewardCrediBlues || 0) > 0);
-            const reward = Number(ord?.rewardCrediBlues || 100);
-            const snap = await get(ref(db, `${DB_ROOT}/credits/${adminSelectedSessionId}`));
-            const next = Number(snap.val()?.balance || 0) + reward;
-            await set(ref(db, `${DB_ROOT}/credits/${adminSelectedSessionId}`), { balance: next, updatedAt: Date.now() });
-            await sendMessageInternal(adminSelectedSessionId, 'admin', `🎉 ¡Recarga aprobada! Se acreditaron +${reward} CrediBlues a tu bóveda (Saldo: ${next} CB).`);
-            showToast(`+${reward} CB acreditados`);
+            if (!isAdminAuthenticated || !adminSelectedSessionId) {
+                showToast('Selecciona una conversación como admin.', true);
+                return;
+            }
+            if (!isFirebaseActive || !db) {
+                showToast('Firebase no está activo.', true);
+                return;
+            }
+            const sid = adminSelectedSessionId;
+            const ord = allOrdersCache.find(o => o.sessionId === sid && Number(o.rewardCrediBlues || 0) > 0)
+                || allOrdersCache.find(o => o.sessionId === sid);
+            const pkgMatch = packagesData.find(p =>
+                ord?.packageName && ord.packageName.startsWith(`${p.diamonds} +`)
+            );
+            const reward = Number(ord?.rewardCrediBlues || pkgMatch?.crediBlues || 100);
+            try {
+                const creditRef = ref(db, `${DB_ROOT}/credits/${sid}`);
+                const snap = await get(creditRef);
+                const current = Number(snap.val()?.balance || 0);
+                const next = current + reward;
+                await set(creditRef, { balance: next, updatedAt: Date.now() });
+                if (ord?.id) {
+                    await set(ref(db, `${DB_ROOT}/orders/${ord.id}/status`), 'Aprobado + CB');
+                }
+                await sendMessageInternal(
+                    sid,
+                    'admin',
+                    `🎉 ¡Recarga aprobada! Se acreditaron +${reward} CrediBlues a tu bóveda (Saldo: ${next} CB).`
+                );
+                allCreditsCache[sid] = { ...(allCreditsCache[sid] || {}), balance: next, updatedAt: Date.now() };
+                updateCrediBluesUI();
+                renderAdminView();
+                showToast(`+${reward} CB acreditados a ${sid.slice(0, 6)}`);
+            } catch (err) {
+                console.error('Error acreditando CrediBlues:', err);
+                showToast(`Error al acreditar CB: ${err?.code || err?.message || 'permisos'}`, true);
+            }
         };
 
         document.getElementById('chatForm').addEventListener('submit', async (e) => {
@@ -717,7 +808,7 @@
             setTimeout(() => { modal.classList.remove('hidden'); modal.classList.add('flex'); }, 1000);
         })();
 
-        window.openChatModal = () => { const m = document.getElementById('chatModal'); m.classList.remove('hidden'); m.classList.add('flex'); updateAliasUI(); };
+        window.openChatModal = () => { const m = document.getElementById('chatModal'); m.classList.remove('hidden'); m.classList.add('flex'); updateAliasUI(); updateCrediBluesUI(); };
         window.closeChatModal = () => { const m = document.getElementById('chatModal'); m.classList.add('hidden'); m.classList.remove('flex'); };
         window.openAdminModal = () => { const m = document.getElementById('adminModal'); m.classList.remove('hidden'); m.classList.add('flex'); setAdminLocked(!isAdminAuthenticated); if (isAdminAuthenticated) renderAdminView(); };
         window.closeAdminModal = () => { const m = document.getElementById('adminModal'); m.classList.add('hidden'); m.classList.remove('flex'); };
