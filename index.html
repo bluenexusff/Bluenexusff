@@ -170,7 +170,7 @@
                 RECARGAS AL INSTANTE
             </p>
             <p class="max-w-2xl mx-auto text-slate-300 text-sm sm:text-base leading-relaxed">
-                Selecciona tu paquete en bolívares, aplica un cupón si tienes uno, ingresa tu ID de jugador y envía tu referencia en el
+                Selecciona tu paquete en bolívares, ingresa tu ID de jugador y envía tu referencia en el
                 <button onclick="openChatModal()" class="text-nexus-cyan underline decoration-nexus-cyan/50 hover:text-white font-medium">chat integrado de esta página</button>.
             </p>
         </section>
@@ -273,13 +273,13 @@
                         </div>
                     </div>
 
-                    <!-- Cupón de Descuento -->
+                    <!-- Cupón de Descuento (sin pistas visibles) -->
                     <div class="p-4 rounded-xl bg-nexus-dark/70 border border-nexus-cyan/25 space-y-2">
                         <label for="couponInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-300">
                             Cupón de descuento <span class="text-slate-500">(opcional)</span>
                         </label>
                         <div class="flex gap-2">
-                            <input type="text" id="couponInput" maxlength="20" placeholder="Ej: NEXUS10, VIP5, EXPRESS200"
+                            <input type="text" id="couponInput" maxlength="20" placeholder="Ingresa tu código"
                                 class="flex-1 px-3.5 py-2.5 rounded-xl bg-nexus-card border border-nexus-metal focus:border-nexus-cyan text-sm text-white uppercase placeholder-slate-500 outline-none transition">
                             <button type="button" id="applyCouponBtn" onclick="applyCoupon()"
                                 class="px-4 py-2.5 rounded-xl bg-nexus-cyan/20 hover:bg-nexus-cyan/35 border border-nexus-cyan/50 text-nexus-cyan font-bold text-xs sm:text-sm shrink-0 transition">
@@ -290,7 +290,7 @@
                                 Quitar
                             </button>
                         </div>
-                        <p id="couponStatus" class="text-xs text-slate-400">Códigos activos de prueba: <span class="text-nexus-cyan font-mono">NEXUS10</span> (10%), <span class="text-nexus-cyan font-mono">VIP5</span> (5%), <span class="text-nexus-cyan font-mono">EXPRESS200</span> (-200 Bs).</p>
+                        <p id="couponStatus" class="text-xs text-slate-400">Ingresa un código solo si te lo compartieron.</p>
                     </div>
 
                     <button type="submit" class="w-full btn-cyber text-nexus-dark font-gamer font-black text-sm sm:text-base py-4 rounded-xl flex items-center justify-center gap-2.5 mt-2">
@@ -599,7 +599,7 @@
             { id: 'pkg_5600', diamonds: 5600, bonus: 560, bsAmount: 45100, tag: 'VIP' }
         ];
 
-        // Cupones activos (porcentaje o monto fijo en Bs)
+        // Cupones activos (no se muestran en la interfaz)
         const couponsData = {
             'NEXUS10': { type: 'percent', value: 10, label: '10% de descuento' },
             'VIP5': { type: 'percent', value: 5, label: '5% de descuento' },
@@ -620,6 +620,7 @@
         const ADMIN_EMAIL = "arayjosu00@gmail.com";
         const DB_ROOT = 'bluenexusff';
         const ALIAS_STORAGE_KEY = 'bluenexus_client_alias';
+        const COUPON_HINT_DEFAULT = 'Ingresa un código solo si te lo compartieron.';
 
         let selectedPackage = packagesData[0];
         let appliedCouponCode = null;
@@ -690,7 +691,7 @@
             appliedCouponCode = null;
             document.getElementById('couponInput').value = '';
             document.getElementById('clearCouponBtn').classList.add('hidden');
-            document.getElementById('couponStatus').innerHTML = 'Códigos activos de prueba: <span class="text-nexus-cyan font-mono">NEXUS10</span> (10%), <span class="text-nexus-cyan font-mono">VIP5</span> (5%), <span class="text-nexus-cyan font-mono">EXPRESS200</span> (-200 Bs).';
+            document.getElementById('couponStatus').textContent = COUPON_HINT_DEFAULT;
             updateSelectedPreview();
             showToast('Cupón quitado');
         };
