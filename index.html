@@ -409,9 +409,9 @@
                                 <option value="pkg_2180">2180+218 (2600 CB)</option>
                                 <option value="pkg_5600">5600+560 (7000 CB)</option>
                             </select>
-                            <button type="button" onclick="awardSelectedSessionCredits()" class="px-2 py-1 rounded bg-amber-400 text-nexus-dark font-bold text-[10px] shrink-0">+ Sumar CB</button>
-                            <button type="button" onclick="approveSelectedSessionRedeem()" class="px-2 py-1 rounded bg-emerald-400 text-nexus-dark font-bold text-[10px] shrink-0">- Descontar</button>
-                            <button type="button" onclick="rejectSelectedSessionRedeem()" class="px-2 py-1 rounded bg-rose-500 text-white font-bold text-[10px] shrink-0">✕ Rechazar</button>
+                            <button type="button" id="adminAwardBtn" onclick="awardSelectedSessionCredits()" class="px-2 py-1 rounded bg-amber-400 text-nexus-dark font-bold text-[10px] shrink-0">+ Sumar CB</button>
+                            <button type="button" id="adminApproveRedeemBtn" onclick="approveSelectedSessionRedeem()" class="px-2 py-1 rounded bg-emerald-400 text-nexus-dark font-bold text-[10px] shrink-0">- Descontar</button>
+                            <button type="button" id="adminRejectRedeemBtn" onclick="rejectSelectedSessionRedeem()" class="px-2 py-1 rounded bg-rose-500 text-white font-bold text-[10px] shrink-0">✕ Rechazar</button>
                         </div>
                     </div>
                     <div id="adminMessages" class="flex-1 p-3.5 overflow-y-auto custom-scroll space-y-2.5"></div>
@@ -457,7 +457,7 @@
             signOut,
             onAuthStateChanged
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getDatabase, ref, push, set, get, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+        import { getDatabase, ref, push, set, get, onValue, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
         const packagesData = [
             { id: 'pkg_100', diamonds: 100, bonus: 10, bsAmount: 990, crediBlues: 100, img: 'assets/gem-100.png' },
@@ -499,6 +499,7 @@
         let isFirebaseActive = false, adminSelectedSessionId = null;
         let allMessagesCache = [], allOrdersCache = [], allProfilesCache = {}, allCreditsCache = {};
         let creditsUnsub = null, messagesUnsub = null, ordersUnsub = null, usersUnsub = null;
+        let adminActionBusy = false;
 
         const formatBs = (n) => `${Math.max(0, Math.round(n))} Bs`;
         const getUserCrediBlues = (uid = userId) => uid ? Number(allCreditsCache?.[uid]?.balance || 0) : 0;
@@ -506,6 +507,14 @@
         function getLatestPendingRedeem(sessionId) {
             const pending = allOrdersCache.filter(
                 o => o.sessionId === sessionId && o.status === 'Canje Pendiente'
+            );
+            if (!pending.length) return null;
+            return pending.sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0))[0];
+        }
+
+        function getLatestPendingPurchase(sessionId) {
+            const pending = allOrdersCache.filter(
+                o => o.sessionId === sessionId && o.status === 'Pendiente' && Number(o.rewardCrediBlues || 0) > 0
             );
             if (!pending.length) return null;
             return pending.sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0))[0];
@@ -530,6 +539,14 @@
                 return 'bg-amber-500/20 text-amber-300 border border-amber-400/40';
             }
             return 'bg-nexus-cyan/15 text-nexus-cyan border border-nexus-cyan/30';
+        }
+
+        function setAdminActionsBusy(busy) {
+            adminActionBusy = busy;
+            ['adminAwardBtn', 'adminApproveRedeemBtn', 'adminRejectRedeemBtn'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.disabled = busy;
+            });
         }
 
         function updateAuthAndProfileUI() {
@@ -871,28 +888,34 @@
         };
 
         window.awardSelectedSessionCredits = async () => {
-            if (!isAdminAuthenticated || !adminSelectedSessionId || !db) return;
+            if (!isAdminAuthenticated || !adminSelectedSessionId || !db || adminActionBusy) return;
             const sid = adminSelectedSessionId;
             const selectedPkgId = document.getElementById('adminPkgSelect')?.value;
             const selectedPkg = packagesData.find(p => p.id === selectedPkgId);
-
-            const ord = allOrdersCache.find(
-                o => o.sessionId === sid && o.status === 'Pendiente' && Number(o.rewardCrediBlues || 0) > 0
-            ) || allOrdersCache.find(o => o.sessionId === sid && Number(o.rewardCrediBlues || 0) > 0);
+            const ord = getLatestPendingPurchase(sid);
 
             const reward = Number(selectedPkg?.crediBlues || ord?.rewardCrediBlues || 100);
             const pkgLabel = selectedPkg
                 ? `${selectedPkg.diamonds} + ${selectedPkg.bonus}`
                 : (ord?.packageName || 'Recarga');
 
+            setAdminActionsBusy(true);
             try {
                 const creditRef = ref(db, `${DB_ROOT}/credits/${sid}`);
-                const snap = await get(creditRef);
-                const current = Number(snap.val()?.balance || 0);
-                const next = current + reward;
                 const now = Date.now();
+                let nextBalance = 0;
 
-                await set(creditRef, { balance: next, updatedAt: now });
+                const txResult = await runTransaction(creditRef, (currentVal) => {
+                    const prev = Number(currentVal?.balance || 0);
+                    nextBalance = prev + reward;
+                    return { balance: nextBalance, updatedAt: now };
+                });
+
+                if (!txResult.committed) {
+                    showToast('No se pudo confirmar la transacción de CrediBlues.', true);
+                    return;
+                }
+
                 if (ord?.id) {
                     await set(ref(db, `${DB_ROOT}/orders/${ord.id}/status`), 'Aprobado + CB');
                     ord.status = 'Aprobado + CB';
@@ -901,20 +924,22 @@
                 await sendMessageInternal(
                     sid,
                     'admin',
-                    `🎉 ¡Recarga aprobada (${pkgLabel})! Se acreditaron +${reward} CrediBlues a tu bóveda (Saldo: ${next} CB).`
+                    `🎉 ¡Recarga aprobada (${pkgLabel})! Se acreditaron +${reward} CrediBlues a tu bóveda (Saldo: ${nextBalance} CB).`
                 );
 
-                allCreditsCache[sid] = { ...(allCreditsCache[sid] || {}), balance: next, updatedAt: now };
+                allCreditsCache[sid] = { ...(allCreditsCache[sid] || {}), balance: nextBalance, updatedAt: now };
                 renderAdminView();
                 showToast(`+${reward} CB acreditados`);
             } catch (err) {
                 showToast(`Error al acreditar CB: ${err?.code || 'permisos'}`, true);
+            } finally {
+                setAdminActionsBusy(false);
             }
         };
 
         window.approveSelectedSessionRedeem = async () => {
-            if (!isAdminAuthenticated || !adminSelectedSessionId || !db) {
-                showToast('Selecciona una conversación como admin.', true);
+            if (!isAdminAuthenticated || !adminSelectedSessionId || !db || adminActionBusy) {
+                if (!adminActionBusy) showToast('Selecciona una conversación como admin.', true);
                 return;
             }
             const sid = adminSelectedSessionId;
@@ -929,39 +954,59 @@
                 showToast('El canje no tiene un monto válido para descontar.', true);
                 return;
             }
+
+            setAdminActionsBusy(true);
             try {
                 const creditRef = ref(db, `${DB_ROOT}/credits/${sid}`);
-                const snap = await get(creditRef);
-                const current = Number(snap.val()?.balance || 0);
-                if (current < spent) {
-                    showToast(`Saldo insuficiente (${current} CB < ${spent} CB).`, true);
+                const now = Date.now();
+                let insufficient = false;
+                let nextBalance = 0;
+
+                const txResult = await runTransaction(creditRef, (currentVal) => {
+                    const current = Number(currentVal?.balance || 0);
+                    if (current < spent) {
+                        insufficient = true;
+                        return;
+                    }
+                    nextBalance = current - spent;
+                    return { balance: nextBalance, updatedAt: now };
+                });
+
+                if (insufficient) {
+                    showToast(`Saldo insuficiente para descontar ${spent} CB.`, true);
                     return;
                 }
-                const next = current - spent;
-                const now = Date.now();
-                await set(creditRef, { balance: next, updatedAt: now });
+                if (!txResult.committed) {
+                    showToast('No se pudo confirmar el descuento.', true);
+                    return;
+                }
+
                 if (redeemOrder.id) {
                     await set(ref(db, `${DB_ROOT}/orders/${redeemOrder.id}/status`), 'Canjeado');
                     redeemOrder.status = 'Canjeado';
                 }
+
                 await sendMessageInternal(
                     sid,
                     'admin',
-                    `✅ ¡Canje aprobado! Se descontaron -${spent} CrediBlues por "${redeemOrder.packageName}" (Saldo actual: ${next} CB).`
+                    `✅ ¡Canje aprobado! Se descontaron -${spent} CrediBlues por "${redeemOrder.packageName}" (Saldo actual: ${nextBalance} CB).`
                 );
-                allCreditsCache[sid] = { ...(allCreditsCache[sid] || {}), balance: next, updatedAt: now };
+
+                allCreditsCache[sid] = { ...(allCreditsCache[sid] || {}), balance: nextBalance, updatedAt: now };
                 updateCrediBluesUI();
                 renderAdminView();
                 showToast(`-${spent} CB descontados`);
             } catch (err) {
                 console.error('Error descontando CrediBlues:', err);
                 showToast(`Error al descontar CB: ${err?.code || 'permisos'}`, true);
+            } finally {
+                setAdminActionsBusy(false);
             }
         };
 
         window.rejectSelectedSessionRedeem = async () => {
-            if (!isAdminAuthenticated || !adminSelectedSessionId || !db) {
-                showToast('Selecciona una conversación como admin.', true);
+            if (!isAdminAuthenticated || !adminSelectedSessionId || !db || adminActionBusy) {
+                if (!adminActionBusy) showToast('Selecciona una conversación como admin.', true);
                 return;
             }
             const sid = adminSelectedSessionId;
@@ -970,6 +1015,8 @@
                 showToast('No hay canjes pendientes para rechazar.', true);
                 return;
             }
+
+            setAdminActionsBusy(true);
             try {
                 if (redeemOrder.id) {
                     await set(ref(db, `${DB_ROOT}/orders/${redeemOrder.id}/status`), 'Canje Rechazado');
@@ -985,6 +1032,8 @@
             } catch (err) {
                 console.error('Error rechazando canje:', err);
                 showToast(`Error al rechazar canje: ${err?.code || 'permisos'}`, true);
+            } finally {
+                setAdminActionsBusy(false);
             }
         };
 
@@ -1016,6 +1065,14 @@
             return allProfilesCache?.[sid]?.alias || ord?.alias || ord?.email || [...sMsgs].reverse().find(m => m.sender === 'client' && m.alias)?.alias || `Usuario ${sid.slice(0, 6)}`;
         }
 
+        function formatOrderSummary(ord) {
+            if (!ord) return '';
+            if (ord.paymentMethod === 'Canje CrediBlues (Gratis)') {
+                return `FF ${escapeHtml(ord.playerId)} • Canje (${escapeHtml(ord.status || 'Canje Pendiente')})`;
+            }
+            return `FF ${escapeHtml(ord.playerId)} • ${formatBs(ord.finalPriceBs)}`;
+        }
+
         function renderAdminView() {
             if (!isAdminAuthenticated) return;
             const sids = Array.from(new Set([...allOrdersCache.map(o => o.sessionId), ...allMessagesCache.map(m => m.sessionId)]));
@@ -1030,7 +1087,7 @@
                     <div class="flex justify-between gap-2"><p class="text-xs font-bold text-nexus-cyan truncate">${escapeHtml(getSessionName(sid, ord, sMsgs))}</p><span class="text-[10px] text-amber-300 font-bold">${bal} CB</span></div>
                     ${email ? `<p class="text-[10px] text-slate-400 truncate">${escapeHtml(email)}</p>` : ''}
                     ${hasPending ? `<p class="text-[10px] text-amber-300 font-semibold mt-0.5">● Canje Pendiente</p>` : ''}
-                    ${ord ? `<p class="text-xs text-white mt-0.5">FF ${escapeHtml(ord.playerId)} • ${formatBs(ord.finalPriceBs)}</p>` : ''}
+                    ${ord ? `<p class="text-xs text-white mt-0.5">${formatOrderSummary(ord)}</p>` : ''}
                 </button>`;
             }).join('');
 
@@ -1070,7 +1127,7 @@
             document.getElementById('adminReplyInput').disabled = false;
             document.getElementById('adminReplyBtn').disabled = false;
 
-            const latestOrder = allOrdersCache.find(o => o.sessionId === sid && Number(o.rewardCrediBlues || 0) > 0);
+            const latestOrder = getLatestPendingPurchase(sid) || allOrdersCache.find(o => o.sessionId === sid && Number(o.rewardCrediBlues || 0) > 0);
             const matchedPkg = detectPackageFromOrder(latestOrder);
             const selectEl = document.getElementById('adminPkgSelect');
             if (matchedPkg && selectEl) {
