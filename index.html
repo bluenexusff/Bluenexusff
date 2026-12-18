@@ -976,26 +976,28 @@
             setAdminActionsBusy(true);
             try {
                 const creditRef = ref(db, `${DB_ROOT}/credits/${sid}`);
+                const snap = await get(creditRef);
+                const latestBalance = Number(snap.val()?.balance ?? allCreditsCache?.[sid]?.balance ?? 0);
+
+                if (latestBalance < spent) {
+                    showToast(`Saldo insuficiente para descontar ${spent} CB (tiene ${latestBalance} CB).`, true);
+                    return;
+                }
+
                 const now = Date.now();
-                let insufficient = false;
-                let nextBalance = 0;
+                let nextBalance = latestBalance;
 
                 const txResult = await runTransaction(creditRef, (currentVal) => {
-                    const current = Number(currentVal?.balance || 0);
+                    const current = currentVal === null ? latestBalance : Number(currentVal?.balance ?? 0);
                     if (current < spent) {
-                        insufficient = true;
                         return;
                     }
                     nextBalance = current - spent;
                     return { balance: nextBalance, updatedAt: now };
                 });
 
-                if (insufficient) {
-                    showToast(`Saldo insuficiente para descontar ${spent} CB.`, true);
-                    return;
-                }
                 if (!txResult.committed) {
-                    showToast('No se pudo confirmar el descuento.', true);
+                    showToast(`Saldo insuficiente para descontar ${spent} CB.`, true);
                     return;
                 }
 
