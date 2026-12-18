@@ -571,16 +571,21 @@
         </div>
     </div>
 
-    <!-- ==================== AVISO EMERGENTE (5s + CHIBI OFICIAL) ==================== -->
+    <!-- ==================== AVISO EMERGENTE (1s + CHIBI OFICIAL) ==================== -->
     <div id="nexusNoticeModal" class="fixed inset-0 z-[90] hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
         <div class="w-full max-w-md rounded-2xl bg-nexus-card border border-nexus-cyan/70 shadow-[0_0_35px_rgba(0,210,255,0.3)] overflow-hidden">
             <div class="px-4 py-3 bg-nexus-dark/95 border-b border-nexus-cyan/25 flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
-                    <img
-                        src="assets/chibi-bluenexus.png"
-                        alt="Chibi Blue Nexus FF"
-                        class="w-14 h-14 rounded-xl object-cover border border-nexus-cyan/60 shadow-[0_0_14px_rgba(0,210,255,0.35)] shrink-0"
-                    />
+                    <div class="w-14 h-14 rounded-xl bg-nexus-cyan/15 border border-nexus-cyan/60 shadow-[0_0_14px_rgba(0,210,255,0.35)] flex items-center justify-center shrink-0 overflow-hidden">
+                        <img
+                            id="nexusChibiImg"
+                            src="assets/chibi-bluenexus.png"
+                            alt="Chibi Blue Nexus FF"
+                            onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='chibi-bluenexus.jpg';}else{this.style.display='none';document.getElementById('nexusChibiFallback').classList.remove('hidden');}"
+                            class="w-full h-full object-cover"
+                        />
+                        <i id="nexusChibiFallback" class="fa-regular fa-gem text-2xl text-nexus-cyan hidden"></i>
+                    </div>
                     <div class="min-w-0">
                         <p class="font-gamer text-xs sm:text-sm font-bold text-white truncate">Aviso · Blue Nexus FF</p>
                         <p class="text-[11px] text-nexus-cyan truncate">Recargas manuales • Centro de Venezuela</p>
@@ -1222,7 +1227,7 @@
             showToast('Respuesta enviada al cliente');
         });
 
-        // ==================== AVISO EMERGENTE (5s) ====================
+        // ==================== AVISO EMERGENTE (1s) ====================
         (() => {
             const modal = document.getElementById('nexusNoticeModal');
             const closeBtn = document.getElementById('closeNexusNoticeBtn');
@@ -1243,7 +1248,7 @@
             setTimeout(() => {
                 modal.classList.remove('hidden');
                 modal.classList.add('flex');
-            }, 5000);
+            }, 1000);
         })();
 
         // ==================== UTILIDADES ====================
