@@ -389,22 +389,32 @@
                 <p id="adminAuthError" class="text-xs text-rose-400"></p>
             </form>
             <div id="adminContent" class="hidden flex-1 grid-cols-1 md:grid-cols-12 min-h-0">
-                <div class="md:col-span-5 border-r border-nexus-cyan/20 flex flex-col min-h-0">
-                    <div class="p-3 border-b border-nexus-metal flex justify-between text-xs text-nexus-cyan font-bold">
+                <div class="md:col-span-5 max-h-32 md:max-h-none border-b md:border-b-0 md:border-r border-nexus-cyan/20 flex flex-col min-h-0">
+                    <div class="p-2.5 border-b border-nexus-metal flex justify-between text-xs text-nexus-cyan font-bold">
                         <span>Clientes / Conversaciones</span><span id="adminCount">0</span>
                     </div>
                     <div id="adminConversationsList" class="flex-1 overflow-y-auto custom-scroll p-2 space-y-2"></div>
                 </div>
                 <div class="md:col-span-7 flex flex-col min-h-0">
-                    <div id="adminChatHeader" class="p-3 bg-nexus-dark/70 border-b border-nexus-metal text-xs text-slate-300 flex flex-wrap items-center justify-between gap-2">
-                        <span>Selecciona una conversación.</span>
-                        <div id="adminCreditActions" class="hidden flex flex-wrap items-center gap-1.5">
-                            <button type="button" onclick="awardSelectedSessionCredits()" class="px-2.5 py-1 rounded bg-amber-400 text-nexus-dark font-bold text-[11px]">+ Sumar CB del último pedido</button>
-                            <button type="button" onclick="approveSelectedSessionRedeem()" class="px-2.5 py-1 rounded bg-emerald-400 text-nexus-dark font-bold text-[11px]">- Descontar canje pendiente</button>
-                            <button type="button" onclick="rejectSelectedSessionRedeem()" class="px-2.5 py-1 rounded bg-rose-500 text-white font-bold text-[11px]">✕ Rechazar canje</button>
+                    <div id="adminChatHeader" class="p-2.5 bg-nexus-dark/70 border-b border-nexus-metal text-xs text-slate-300 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-semibold text-white truncate">Selecciona una conversación.</span>
+                        </div>
+                        <div id="adminCreditActions" class="hidden flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                            <select id="adminPkgSelect" class="px-2 py-1 rounded bg-slate-900 border border-nexus-cyan/40 text-white text-[10px] shrink-0">
+                                <option value="pkg_100">100+10 (100 CB)</option>
+                                <option value="pkg_310">310+31 (330 CB)</option>
+                                <option value="pkg_520">520+52 (580 CB)</option>
+                                <option value="pkg_1060">1060+106 (1200 CB)</option>
+                                <option value="pkg_2180">2180+218 (2600 CB)</option>
+                                <option value="pkg_5600">5600+560 (7000 CB)</option>
+                            </select>
+                            <button type="button" onclick="awardSelectedSessionCredits()" class="px-2 py-1 rounded bg-amber-400 text-nexus-dark font-bold text-[10px] shrink-0">+ Sumar CB</button>
+                            <button type="button" onclick="approveSelectedSessionRedeem()" class="px-2 py-1 rounded bg-emerald-400 text-nexus-dark font-bold text-[10px] shrink-0">- Descontar</button>
+                            <button type="button" onclick="rejectSelectedSessionRedeem()" class="px-2 py-1 rounded bg-rose-500 text-white font-bold text-[10px] shrink-0">✕ Rechazar</button>
                         </div>
                     </div>
-                    <div id="adminMessages" class="flex-1 p-4 overflow-y-auto custom-scroll space-y-3"></div>
+                    <div id="adminMessages" class="flex-1 p-3.5 overflow-y-auto custom-scroll space-y-2.5"></div>
                     <form id="adminReplyForm" class="p-3 bg-nexus-dark border-t border-nexus-cyan/30 flex gap-2">
                         <input type="text" id="adminReplyInput" disabled placeholder="Responder..." class="flex-1 px-4 py-2.5 rounded-xl bg-nexus-card border border-nexus-metal text-sm text-white">
                         <button type="submit" id="adminReplyBtn" disabled class="btn-cyber text-nexus-dark px-4 py-2.5 rounded-xl font-bold text-sm">Responder</button>
@@ -501,6 +511,14 @@
             return pending.sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0))[0];
         }
 
+        function detectPackageFromOrder(order) {
+            if (!order?.packageName) return null;
+            return packagesData.find(p =>
+                order.packageName.startsWith(`${p.diamonds} +`) ||
+                order.packageName.startsWith(`${p.diamonds}+`)
+            ) || null;
+        }
+
         function getOrderStatusBadgeClass(status) {
             if (status === 'Canjeado' || status === 'Aprobado + CB') {
                 return 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
@@ -509,7 +527,7 @@
                 return 'bg-rose-500/20 text-rose-300 border border-rose-500/40';
             }
             if (status === 'Canje Pendiente') {
-                return 'bg-amber-500/20 text-amber-300 border border-amber-500/40';
+                return 'bg-amber-500/20 text-amber-300 border border-amber-400/40';
             }
             return 'bg-nexus-cyan/15 text-nexus-cyan border border-nexus-cyan/30';
         }
@@ -855,17 +873,38 @@
         window.awardSelectedSessionCredits = async () => {
             if (!isAdminAuthenticated || !adminSelectedSessionId || !db) return;
             const sid = adminSelectedSessionId;
-            const ord = allOrdersCache.find(o => o.sessionId === sid && Number(o.rewardCrediBlues || 0) > 0) || allOrdersCache.find(o => o.sessionId === sid);
-            const pkgMatch = packagesData.find(p => ord?.packageName && ord.packageName.startsWith(`${p.diamonds} +`));
-            const reward = Number(ord?.rewardCrediBlues || pkgMatch?.crediBlues || 100);
+            const selectedPkgId = document.getElementById('adminPkgSelect')?.value;
+            const selectedPkg = packagesData.find(p => p.id === selectedPkgId);
+
+            const ord = allOrdersCache.find(
+                o => o.sessionId === sid && o.status === 'Pendiente' && Number(o.rewardCrediBlues || 0) > 0
+            ) || allOrdersCache.find(o => o.sessionId === sid && Number(o.rewardCrediBlues || 0) > 0);
+
+            const reward = Number(selectedPkg?.crediBlues || ord?.rewardCrediBlues || 100);
+            const pkgLabel = selectedPkg
+                ? `${selectedPkg.diamonds} + ${selectedPkg.bonus}`
+                : (ord?.packageName || 'Recarga');
+
             try {
                 const creditRef = ref(db, `${DB_ROOT}/credits/${sid}`);
                 const snap = await get(creditRef);
-                const next = Number(snap.val()?.balance || 0) + reward;
-                await set(creditRef, { balance: next, updatedAt: Date.now() });
-                if (ord?.id) await set(ref(db, `${DB_ROOT}/orders/${ord.id}/status`), 'Aprobado + CB');
-                await sendMessageInternal(sid, 'admin', `🎉 ¡Recarga aprobada! Se acreditaron +${reward} CrediBlues a tu bóveda (Saldo: ${next} CB).`);
-                allCreditsCache[sid] = { ...(allCreditsCache[sid] || {}), balance: next, updatedAt: Date.now() };
+                const current = Number(snap.val()?.balance || 0);
+                const next = current + reward;
+                const now = Date.now();
+
+                await set(creditRef, { balance: next, updatedAt: now });
+                if (ord?.id) {
+                    await set(ref(db, `${DB_ROOT}/orders/${ord.id}/status`), 'Aprobado + CB');
+                    ord.status = 'Aprobado + CB';
+                }
+
+                await sendMessageInternal(
+                    sid,
+                    'admin',
+                    `🎉 ¡Recarga aprobada (${pkgLabel})! Se acreditaron +${reward} CrediBlues a tu bóveda (Saldo: ${next} CB).`
+                );
+
+                allCreditsCache[sid] = { ...(allCreditsCache[sid] || {}), balance: next, updatedAt: now };
                 renderAdminView();
                 showToast(`+${reward} CB acreditados`);
             } catch (err) {
@@ -958,7 +997,8 @@
 
         function renderClientMessages(msgs) {
             const box = document.getElementById('chatMessages');
-            box.innerHTML = msgs.map(m => `<div class="flex ${m.sender === 'client' ? 'justify-end' : 'justify-start'}"><div class="max-w-[85%] px-4 py-2.5 rounded-2xl text-sm whitespace-pre-line ${m.sender === 'client' ? 'bg-gradient-to-r from-nexus-blue to-nexus-cyan text-nexus-dark font-medium' : m.sender === 'admin' ? 'bg-emerald-950/80 border border-emerald-500/50 text-emerald-100' : 'bg-nexus-dark border border-nexus-cyan/30 text-slate-200'}">${escapeHtml(m.text)}</div></div>`).join('');
+            const sorted = [...msgs].sort((a, b) => Number(a.createdAt || 0) - Number(b.createdAt || 0));
+            box.innerHTML = sorted.map(m => `<div class="flex ${m.sender === 'client' ? 'justify-end' : 'justify-start'}"><div class="max-w-[85%] px-4 py-2.5 rounded-2xl text-sm whitespace-pre-line ${m.sender === 'client' ? 'bg-gradient-to-r from-nexus-blue to-nexus-cyan text-nexus-dark font-medium' : m.sender === 'admin' ? 'bg-emerald-950/80 border border-emerald-500/50 text-emerald-100' : 'bg-nexus-dark border border-nexus-cyan/30 text-slate-200'}">${escapeHtml(m.text)}</div></div>`).join('');
             box.scrollTop = box.scrollHeight;
         }
 
@@ -993,17 +1033,53 @@
                     ${ord ? `<p class="text-xs text-white mt-0.5">FF ${escapeHtml(ord.playerId)} • ${formatBs(ord.finalPriceBs)}</p>` : ''}
                 </button>`;
             }).join('');
+
             if (adminSelectedSessionId) {
                 const ord = allOrdersCache.find(o => o.sessionId === adminSelectedSessionId);
-                const msgs = allMessagesCache.filter(m => m.sessionId === adminSelectedSessionId);
+                const msgs = [...allMessagesCache.filter(m => m.sessionId === adminSelectedSessionId)]
+                    .sort((a, b) => Number(a.createdAt || 0) - Number(b.createdAt || 0));
                 const bal = Number(allCreditsCache?.[adminSelectedSessionId]?.balance || 0);
-                document.getElementById('adminChatHeader').firstElementChild.textContent = `${getSessionName(adminSelectedSessionId, ord, msgs)} · ${bal} CB`;
+                const hasPendingRedeem = Boolean(getLatestPendingRedeem(adminSelectedSessionId));
+
+                document.getElementById('adminChatHeader').firstElementChild.innerHTML = `
+                    <span class="truncate">${escapeHtml(getSessionName(adminSelectedSessionId, ord, msgs))} · <strong class="text-amber-300">${bal} CB</strong></span>
+                    ${hasPendingRedeem ? '<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40 text-[10px] shrink-0">Canje Pendiente</span>' : ''}
+                `;
                 document.getElementById('adminCreditActions').classList.remove('hidden');
-                document.getElementById('adminMessages').innerHTML = msgs.map(m => `<div class="flex ${m.sender === 'admin' ? 'justify-end' : 'justify-start'}"><div class="max-w-[85%] px-3.5 py-2 rounded-xl text-xs sm:text-sm whitespace-pre-line ${m.sender === 'admin' ? 'bg-emerald-600 text-white' : 'bg-nexus-card border border-nexus-cyan/40 text-white'}">${escapeHtml(m.text)}</div></div>`).join('');
+
+                const msgBox = document.getElementById('adminMessages');
+                msgBox.innerHTML = msgs.map(m => {
+                    const isAdmin = m.sender === 'admin';
+                    const time = m.createdAt
+                        ? new Date(Number(m.createdAt)).toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' })
+                        : '';
+                    return `<div class="flex ${isAdmin ? 'justify-end' : 'justify-start'}">
+                        <div class="max-w-[85%] px-3.5 py-2 rounded-xl text-xs sm:text-sm whitespace-pre-line ${isAdmin ? 'bg-emerald-600 text-white' : 'bg-nexus-card border border-nexus-cyan/40 text-white'}">
+                            <div>${escapeHtml(m.text)}</div>
+                            ${time ? `<div class="text-[10px] opacity-75 mt-1 text-right">${time}</div>` : ''}
+                        </div>
+                    </div>`;
+                }).join('');
+                msgBox.scrollTop = msgBox.scrollHeight;
             }
         }
 
-        window.selectAdminSession = (sid) => { if (!isAdminAuthenticated) return; adminSelectedSessionId = sid; document.getElementById('adminReplyInput').disabled = false; document.getElementById('adminReplyBtn').disabled = false; renderAdminView(); };
+        window.selectAdminSession = (sid) => {
+            if (!isAdminAuthenticated) return;
+            adminSelectedSessionId = sid;
+            document.getElementById('adminReplyInput').disabled = false;
+            document.getElementById('adminReplyBtn').disabled = false;
+
+            const latestOrder = allOrdersCache.find(o => o.sessionId === sid && Number(o.rewardCrediBlues || 0) > 0);
+            const matchedPkg = detectPackageFromOrder(latestOrder);
+            const selectEl = document.getElementById('adminPkgSelect');
+            if (matchedPkg && selectEl) {
+                selectEl.value = matchedPkg.id;
+            }
+
+            renderAdminView();
+        };
+
         document.getElementById('adminReplyForm').addEventListener('submit', async (e) => { e.preventDefault(); if (!isAdminAuthenticated || !adminSelectedSessionId) return; const inp = document.getElementById('adminReplyInput'); const t = inp.value.trim(); if (!t) return; inp.value = ''; await sendMessageInternal(adminSelectedSessionId, 'admin', t); });
 
         window.openProfileModal = () => {
