@@ -334,7 +334,7 @@
             </div>
 
             <!-- Columna Derecha: Datos del Pago Móvil -->
-            <div id="pagoMovilSection" class="hidden lg:col-span-5 bg-nexus-card/90 backdrop-blur-md rounded-2xl neon-border p-6 sm:p-7 space-y-5 transition-all duration-500 opacity-0 translate-y-4">
+            <div id="pagoMovilSection" class="hidden lg:col-span-5 bg-nexus-card/90 backdrop-blur-md rounded-2xl neon-border p-6 sm:p-7 space-y-5 transition-all duration-500 opacity-0 translate-y-4 relative z-10">
                 <div>
                     <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 text-[10px] font-bold uppercase tracking-wider mb-2">
                         <i class="fa-solid fa-circle-check"></i> ID Validado
@@ -351,7 +351,7 @@
                         <p class="text-[11px] uppercase tracking-widest text-nexus-cyan font-semibold">Banco</p>
                         <p class="font-bold text-white text-base sm:text-lg mt-0.5">Banco de Venezuela (0102)</p>
                     </div>
-                    <button onclick="copyText('0102', 'Código de banco copiado (0102)')" class="px-3.5 py-2 rounded-lg bg-nexus-cyan/15 hover:bg-nexus-cyan/30 border border-nexus-cyan/40 text-nexus-cyan text-xs font-bold flex items-center gap-1.5 transition shrink-0">
+                    <button type="button" onclick="copyText('0102', 'Código de banco copiado (0102)')" class="px-3.5 py-2 rounded-lg bg-nexus-cyan/15 hover:bg-nexus-cyan/30 border border-nexus-cyan/40 text-nexus-cyan text-xs font-bold flex items-center gap-1.5 transition shrink-0">
                         <i class="fa-regular fa-copy"></i> Copiar
                     </button>
                 </div>
@@ -361,7 +361,7 @@
                         <p class="text-[11px] uppercase tracking-widest text-nexus-cyan font-semibold">Cédula / RIF</p>
                         <p class="font-gamer font-bold text-white text-base sm:text-lg tracking-wider mt-0.5">V 31.752.838</p>
                     </div>
-                    <button onclick="copyText('31752838', 'Cédula copiada: 31752838')" class="px-3.5 py-2 rounded-lg bg-nexus-cyan/15 hover:bg-nexus-cyan/30 border border-nexus-cyan/40 text-nexus-cyan text-xs font-bold flex items-center gap-1.5 transition shrink-0">
+                    <button type="button" onclick="copyText('31752838', 'Cédula copiada: 31752838')" class="px-3.5 py-2 rounded-lg bg-nexus-cyan/15 hover:bg-nexus-cyan/30 border border-nexus-cyan/40 text-nexus-cyan text-xs font-bold flex items-center gap-1.5 transition shrink-0">
                         <i class="fa-regular fa-copy"></i> Copiar
                     </button>
                 </div>
@@ -371,7 +371,7 @@
                         <p class="text-[11px] uppercase tracking-widest text-nexus-cyan font-semibold">Teléfono</p>
                         <p class="font-gamer font-bold text-white text-base sm:text-lg tracking-wider mt-0.5">0416.381.51.70</p>
                     </div>
-                    <button onclick="copyText('04163815170', 'Teléfono copiado: 04163815170')" class="px-3.5 py-2 rounded-lg bg-nexus-cyan/15 hover:bg-nexus-cyan/30 border border-nexus-cyan/40 text-nexus-cyan text-xs font-bold flex items-center gap-1.5 transition shrink-0">
+                    <button type="button" onclick="copyText('04163815170', 'Teléfono copiado: 04163815170')" class="px-3.5 py-2 rounded-lg bg-nexus-cyan/15 hover:bg-nexus-cyan/30 border border-nexus-cyan/40 text-nexus-cyan text-xs font-bold flex items-center gap-1.5 transition shrink-0">
                         <i class="fa-regular fa-copy"></i> Copiar
                     </button>
                 </div>
@@ -382,7 +382,7 @@
                     </label>
                     <input type="text" id="paymentRef" placeholder="Ej: 48291045"
                         class="w-full px-4 py-3 rounded-xl bg-nexus-dark border border-nexus-metal focus:border-nexus-cyan focus:ring-2 focus:ring-nexus-cyan/30 text-white placeholder-slate-500 outline-none transition">
-                    <button type="button" onclick="submitPaymentToChat()" class="w-full btn-cyber text-nexus-dark font-gamer font-black text-xs sm:text-sm py-3.5 rounded-xl flex items-center justify-center gap-2">
+                    <button type="button" id="submitPaymentBtn" onclick="submitPaymentToChat()" class="w-full btn-cyber text-nexus-dark font-gamer font-black text-xs sm:text-sm py-3.5 rounded-xl flex items-center justify-center gap-2 relative z-20">
                         <i class="fa-solid fa-paper-plane"></i>
                         Enviar Pedido y Referencia al Chat
                     </button>
@@ -434,7 +434,7 @@
             </div>
             <div class="flex flex-wrap items-center justify-center gap-3">
                 <span class="text-[11px] text-slate-500">ID de sesión: <span id="sessionIdDisplay" class="font-mono text-slate-400">...</span></span>
-                <button onclick="openAdminModal()" class="text-xs text-slate-500 hover:text-nexus-cyan transition border border-slate-700 hover:border-nexus-cyan/50 px-3 py-1.5 rounded-lg flex items-center gap-1.5">
+                <button type="button" onclick="openAdminModal()" class="text-xs text-slate-500 hover:text-nexus-cyan transition border border-slate-700 hover:border-nexus-cyan/50 px-3 py-1.5 rounded-lg flex items-center gap-1.5">
                     <i class="fa-solid fa-lock text-[10px]"></i> Panel Admin
                 </button>
             </div>
@@ -442,7 +442,7 @@
     </footer>
 
     <!-- ==================== BOTÓN FLOTANTE DEL CHAT ==================== -->
-    <button onclick="openChatModal()" class="fixed bottom-5 right-5 z-40 w-14 h-14 rounded-full btn-cyber text-nexus-dark flex items-center justify-center shadow-[0_0_25px_rgba(0,210,255,0.6)]">
+    <button type="button" onclick="openChatModal()" class="fixed bottom-5 right-5 z-40 w-14 h-14 rounded-full btn-cyber text-nexus-dark flex items-center justify-center shadow-[0_0_25px_rgba(0,210,255,0.6)]">
         <i class="fa-solid fa-comment-dots text-2xl"></i>
         <span id="fabBadge" class="hidden absolute -top-1 -right-1 w-5 h-5 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center border-2 border-nexus-dark">1</span>
     </button>
@@ -462,7 +462,7 @@
                         </p>
                     </div>
                 </div>
-                <button onclick="closeChatModal()" class="w-8 h-8 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
+                <button type="button" onclick="closeChatModal()" class="w-8 h-8 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
             </div>
 
             <div id="clientAliasBar" class="px-4 py-2 bg-nexus-dark/80 border-b border-nexus-metal flex items-center justify-between gap-2 text-xs">
@@ -479,10 +479,10 @@
             <div id="chatMessages" class="flex-1 p-4 overflow-y-auto custom-scroll space-y-3 bg-[radial-gradient(circle_at_top,rgba(0,210,255,0.06),transparent_60%)]"></div>
 
             <div class="px-3 py-2 bg-nexus-dark/70 border-t border-nexus-metal flex gap-2 overflow-x-auto custom-scroll">
-                <button onclick="quickClientMsg('Ya realicé el Pago Móvil. Mi número de referencia es: ')" class="shrink-0 text-[11px] px-2.5 py-1 rounded-full bg-nexus-cyan/10 hover:bg-nexus-cyan/25 border border-nexus-cyan/30 text-nexus-cyan transition">
+                <button type="button" onclick="quickClientMsg('Ya realicé el Pago Móvil. Mi número de referencia es: ')" class="shrink-0 text-[11px] px-2.5 py-1 rounded-full bg-nexus-cyan/10 hover:bg-nexus-cyan/25 border border-nexus-cyan/30 text-nexus-cyan transition">
                     <i class="fa-solid fa-receipt mr-1"></i> Enviar referencia
                 </button>
-                <button onclick="quickClientMsg('¿Ya verificaron mi pago?')" class="shrink-0 text-[11px] px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 transition">
+                <button type="button" onclick="quickClientMsg('¿Ya verificaron mi pago?')" class="shrink-0 text-[11px] px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 transition">
                     ¿Ya verificaron?
                 </button>
             </div>
@@ -508,7 +508,7 @@
                 </div>
                 <div class="flex items-center gap-2">
                     <button type="button" id="adminLogoutBtn" class="hidden px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 transition">Cerrar sesión</button>
-                    <button onclick="closeAdminModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
+                    <button type="button" onclick="closeAdminModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
                 </div>
             </div>
 
@@ -679,9 +679,9 @@
         }
 
         window.selectPackage = (id) => {
-            selectedPackage = packagesData.find(p => p.id === id);
+            selectedPackage = packagesData.find(p => p.id === id) || packagesData[0];
             renderPackages();
-            document.getElementById('playerId').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            document.getElementById('playerId')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         };
 
         window.applyCoupon = () => {
@@ -845,22 +845,31 @@
 
         async function sendMessageInternal(sessionId, sender, text) {
             const payload = { sessionId, alias: sender === 'client' ? (clientAlias || 'Cliente') : null, sender, text, createdAt: Date.now() };
-            if (isFirebaseActive) await push(ref(db, `${DB_ROOT}/messages`), payload);
+            if (isFirebaseActive && db) await push(ref(db, `${DB_ROOT}/messages`), payload);
             else { localMessages.push(payload); allMessagesCache = [...localMessages]; renderClientMessages(localMessages.filter(m => m.sessionId === userId)); }
         }
 
         document.getElementById('orderForm').addEventListener('submit', (e) => {
             e.preventDefault();
-            const pId = document.getElementById('playerId').value.trim();
-            const cId = document.getElementById('confirmPlayerId').value.trim();
-            const nick = document.getElementById('playerNick').value.trim() || 'No indicado';
+            const pId = (document.getElementById('playerId').value || '').replace(/\D/g, '');
+            const cId = (document.getElementById('confirmPlayerId').value || '').replace(/\D/g, '');
+            const nick = (document.getElementById('playerNick').value || '').trim() || 'No indicado';
             const pricing = computePricing(selectedPackage, appliedCouponCode);
-            if (!/^\d+$/.test(pId) || pId !== cId) { showToast('Verifica que ambos IDs sean numéricos y coincidan.', true); return; }
+            if (!pId || pId !== cId) { showToast('Verifica que ambos IDs sean numéricos y coincidan.', true); return; }
             if (!clientAlias && nick !== 'No indicado') saveClientAlias(nick);
             pendingOrder = {
-                sessionId: userId, alias: clientAlias || nick, packageName: `${selectedPackage.diamonds} + ${selectedPackage.bonus} Bono Express`,
-                basePriceBs: pricing.base, discountBs: pricing.discount, finalPriceBs: pricing.final,
-                couponCode: pricing.couponCode || 'Ninguno', playerId: pId, playerNick: nick, paymentMethod: 'Pago Móvil (Bs)', status: 'Pendiente', createdAt: Date.now()
+                sessionId: userId || ('local_' + Date.now()),
+                alias: clientAlias || nick,
+                packageName: `${selectedPackage.diamonds} + ${selectedPackage.bonus} Bono Express`,
+                basePriceBs: pricing.base,
+                discountBs: pricing.discount,
+                finalPriceBs: pricing.final,
+                couponCode: pricing.couponCode || 'Ninguno',
+                playerId: pId,
+                playerNick: nick,
+                paymentMethod: 'Pago Móvil (Bs)',
+                status: 'Pendiente',
+                createdAt: Date.now()
             };
             const pm = document.getElementById('pagoMovilSection');
             pm.classList.remove('hidden');
@@ -870,22 +879,61 @@
         });
 
         window.submitPaymentToChat = async () => {
-            const pId = document.getElementById('playerId').value.trim();
-            const cId = document.getElementById('confirmPlayerId').value.trim();
-            const nick = document.getElementById('playerNick').value.trim() || 'No indicado';
-            const refCode = document.getElementById('paymentRef').value.trim() || 'Pendiente por enviar';
+            const btn = document.getElementById('submitPaymentBtn');
+            const pId = (document.getElementById('playerId')?.value || '').replace(/\D/g, '');
+            const cId = (document.getElementById('confirmPlayerId')?.value || '').replace(/\D/g, '');
+            const nick = (document.getElementById('playerNick')?.value || '').trim() || 'No indicado';
+            const refCode = (document.getElementById('paymentRef')?.value || '').trim() || 'Pendiente por enviar';
             const pricing = computePricing(selectedPackage, appliedCouponCode);
-            if (!/^\d+$/.test(pId) || pId !== cId) { showToast('Verifica ambos IDs.', true); return; }
-            const order = pendingOrder || {
-                sessionId: userId, alias: clientAlias || nick, packageName: `${selectedPackage.diamonds} + ${selectedPackage.bonus} Bono Express`,
-                basePriceBs: pricing.base, discountBs: pricing.discount, finalPriceBs: pricing.final,
-                couponCode: pricing.couponCode || 'Ninguno', playerId: pId, playerNick: nick, paymentMethod: 'Pago Móvil (Bs)', status: 'Pendiente', createdAt: Date.now()
+
+            if (!pId || pId !== cId) {
+                showToast('Verifica que ambos IDs sean numéricos y coincidan.', true);
+                document.getElementById('playerId')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+
+            if (!clientAlias && nick !== 'No indicado') {
+                await saveClientAlias(nick);
+            }
+
+            const activeSessionId = userId || pendingOrder?.sessionId || ('local_' + Date.now());
+            const activeAlias = clientAlias || nick;
+            const order = {
+                ...(pendingOrder || {}),
+                sessionId: activeSessionId,
+                alias: activeAlias,
+                packageName: `${selectedPackage.diamonds} + ${selectedPackage.bonus} Bono Express`,
+                basePriceBs: pricing.base,
+                discountBs: pricing.discount,
+                finalPriceBs: pricing.final,
+                couponCode: pricing.couponCode || 'Ninguno',
+                playerId: pId,
+                playerNick: nick,
+                paymentMethod: 'Pago Móvil (Bs)',
+                reference: refCode,
+                status: 'Pendiente',
+                createdAt: Date.now()
             };
-            order.reference = refCode;
-            if (isFirebaseActive) await push(ref(db, `${DB_ROOT}/orders`), order);
-            await sendMessageInternal(userId, 'client', `🚀 NUEVO PEDIDO\n• Cliente: ${order.alias}\n• Paquete: ${order.packageName}\n• Base: ${formatBs(order.basePriceBs)}\n• Cupón: ${order.couponCode} (-${formatBs(order.discountBs)})\n• Total: ${formatBs(order.finalPriceBs)}\n• ID FF: ${order.playerId}\n• Ref: ${order.reference}`);
-            openChatModal();
-            showToast('¡Pedido enviado al chat!');
+
+            if (btn) btn.disabled = true;
+            try {
+                if (isFirebaseActive && db) {
+                    await push(ref(db, `${DB_ROOT}/orders`), order);
+                }
+                await sendMessageInternal(
+                    activeSessionId,
+                    'client',
+                    `🚀 NUEVO PEDIDO\n• Cliente: ${order.alias}\n• Paquete: ${order.packageName}\n• Base: ${formatBs(order.basePriceBs)}\n• Cupón: ${order.couponCode} (-${formatBs(order.discountBs)})\n• Total: ${formatBs(order.finalPriceBs)}\n• ID FF: ${order.playerId}\n• Ref: ${order.reference}`
+                );
+                openChatModal();
+                showToast('¡Pedido enviado al chat!');
+            } catch (err) {
+                console.error('Error al enviar pedido:', err);
+                openChatModal();
+                showToast('No se pudo guardar en la nube; revisa conexión o reglas.', true);
+            } finally {
+                if (btn) btn.disabled = false;
+            }
         };
 
         document.getElementById('chatForm').addEventListener('submit', async (e) => {
@@ -894,7 +942,7 @@
             const t = inp.value.trim();
             if (!t) return;
             inp.value = '';
-            await sendMessageInternal(userId, 'client', t);
+            await sendMessageInternal(userId || ('local_' + Date.now()), 'client', t);
         });
 
         window.quickClientMsg = (t) => { const inp = document.getElementById('chatInput'); inp.value = t; inp.focus(); };
@@ -909,6 +957,18 @@
             box.scrollTop = box.scrollHeight;
         }
 
+        function getSessionName(sid, ord, sMsgs) {
+            const profileAlias = allProfilesCache?.[sid]?.alias;
+            const msgAlias = [...sMsgs].reverse().find(m => m.sender === 'client' && m.alias && m.alias !== 'Cliente')?.alias;
+            return (
+                profileAlias ||
+                msgAlias ||
+                (ord?.alias && ord.alias !== 'Cliente' ? ord.alias : null) ||
+                (ord?.playerNick && ord.playerNick !== 'No indicado' ? ord.playerNick : null) ||
+                `Cliente ${sid.slice(0, 6)}`
+            );
+        }
+
         function renderAdminView() {
             if (!isAdminAuthenticated) return;
             const sids = Array.from(new Set([...allOrdersCache.map(o => o.sessionId), ...allMessagesCache.map(m => m.sessionId)]));
@@ -916,14 +976,19 @@
             const list = document.getElementById('adminConversationsList');
             list.innerHTML = sids.map(sid => {
                 const ord = allOrdersCache.find(o => o.sessionId === sid);
-                const name = allProfilesCache?.[sid]?.alias || ord?.alias || sid.slice(0, 6);
+                const sMsgs = allMessagesCache.filter(m => m.sessionId === sid);
+                const name = getSessionName(sid, ord, sMsgs);
                 return `<button type="button" onclick="selectAdminSession('${sid}')" class="w-full text-left p-3 rounded-xl border ${adminSelectedSessionId === sid ? 'border-nexus-cyan bg-nexus-cyan/15' : 'border-nexus-metal bg-nexus-card/80'}">
-                    <p class="text-xs font-bold text-nexus-cyan">${escapeHtml(name)}</p>
-                    ${ord ? `<p class="text-xs text-white mt-0.5">ID ${escapeHtml(ord.playerId)} • ${formatBs(ord.finalPriceBs)}</p>` : ''}
+                    <p class="text-xs font-bold text-nexus-cyan truncate">${escapeHtml(name)}</p>
+                    <p class="text-[10px] text-slate-400 font-mono mt-0.5">ID: ${sid.slice(0, 8)}</p>
+                    ${ord ? `<p class="text-xs text-white mt-0.5">FF ${escapeHtml(ord.playerId)} • ${formatBs(ord.finalPriceBs)}</p>` : ''}
                 </button>`;
             }).join('');
             if (adminSelectedSessionId) {
+                const ord = allOrdersCache.find(o => o.sessionId === adminSelectedSessionId);
                 const msgs = allMessagesCache.filter(m => m.sessionId === adminSelectedSessionId);
+                const activeName = getSessionName(adminSelectedSessionId, ord, msgs);
+                document.getElementById('adminChatHeader').textContent = `${activeName} · Sesión: ${adminSelectedSessionId.slice(0, 8)}`;
                 document.getElementById('adminMessages').innerHTML = msgs.map(m => `
                     <div class="flex ${m.sender === 'admin' ? 'justify-end' : 'justify-start'}">
                         <div class="max-w-[85%] px-3.5 py-2 rounded-xl text-xs sm:text-sm whitespace-pre-line ${m.sender === 'admin' ? 'bg-emerald-600 text-white' : 'bg-nexus-card border border-nexus-cyan/40 text-white'}">${escapeHtml(m.text)}</div>
@@ -937,7 +1002,6 @@
             adminSelectedSessionId = sid;
             document.getElementById('adminReplyInput').disabled = false;
             document.getElementById('adminReplyBtn').disabled = false;
-            document.getElementById('adminChatHeader').textContent = `Sesión: ${sid}`;
             renderAdminView();
         };
 
