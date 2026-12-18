@@ -94,10 +94,6 @@
             box-shadow: 0 3px 12px rgba(0, 210, 255, 0.35);
         }
 
-        .text-glow {
-            text-shadow: 0 0 12px rgba(0, 210, 255, 0.6), 0 0 24px rgba(0, 102, 255, 0.4);
-        }
-
         .btn-cyber {
             background: linear-gradient(90deg, #0077ff, #00d2ff);
             box-shadow: 0 0 18px rgba(0, 210, 255, 0.4);
@@ -146,30 +142,37 @@
         <span id="toastMsg">Mensaje</span>
     </div>
 
-    <!-- ==================== HEADER ==================== -->
-    <header class="sticky top-0 z-40 bg-nexus-dark/80 backdrop-blur-md border-b border-nexus-cyan/20">
+    <!-- ==================== HEADER (FACEBOOK ARRIBA) ==================== -->
+    <header class="sticky top-0 z-40 bg-nexus-dark/85 backdrop-blur-md border-b border-nexus-cyan/20">
         <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-3 min-w-0">
                 <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-nexus-blue/30 to-nexus-cyan/20 border border-nexus-cyan/50 flex items-center justify-center shadow-[0_0_15px_rgba(0,210,255,0.3)] shrink-0">
                     <i class="fa-regular fa-gem text-xl text-nexus-cyan drop-shadow-[0_0_8px_#00d2ff]"></i>
                 </div>
-                <div>
-                    <p class="font-gamer font-bold text-sm sm:text-base tracking-wider text-white leading-none">
+                <div class="min-w-0">
+                    <p class="font-gamer font-bold text-sm sm:text-base tracking-wider text-white leading-none truncate">
                         BLUE NEXUS <span class="text-nexus-cyan">FF</span>
                     </p>
                     <div class="flex items-center gap-2 mt-1">
                         <span class="w-2 h-2 rounded-full bg-emerald-400 status-dot shadow-[0_0_8px_#34d399]"></span>
-                        <span class="text-[11px] font-semibold tracking-widest text-nexus-cyan uppercase">En línea • Solo Bs</span>
+                        <span class="text-[11px] font-semibold tracking-widest text-nexus-cyan uppercase truncate">En línea • Solo Bs</span>
                     </div>
                 </div>
             </div>
 
-            <button onclick="openChatModal()" class="btn-cyber text-nexus-dark font-gamer font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl flex items-center gap-2 shrink-0">
-                <i class="fa-solid fa-comments text-base"></i>
-                <span class="hidden sm:inline">Abrir Chat</span>
-                <span class="sm:hidden">Chat</span>
-                <span id="headerUnreadBadge" class="hidden w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span>
-            </button>
+            <div class="flex items-center gap-2 shrink-0">
+                <a href="https://www.facebook.com/share/1936JxNr1H/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer"
+                    class="px-3 py-2.5 rounded-xl bg-nexus-card border border-nexus-cyan/45 hover:border-nexus-cyan text-xs sm:text-sm font-semibold text-white flex items-center gap-1.5 transition">
+                    <i class="fa-brands fa-facebook text-nexus-cyan"></i>
+                    <span class="hidden sm:inline">Facebook</span>
+                </a>
+                <button onclick="openChatModal()" class="btn-cyber text-nexus-dark font-gamer font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl flex items-center gap-2">
+                    <i class="fa-solid fa-comments text-base"></i>
+                    <span class="hidden sm:inline">Abrir Chat</span>
+                    <span class="sm:hidden">Chat</span>
+                    <span id="headerUnreadBadge" class="hidden w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span>
+                </button>
+            </div>
         </div>
     </header>
 
@@ -420,7 +423,7 @@
 
     </main>
 
-    <!-- ==================== FOOTER ==================== -->
+    <!-- ==================== FOOTER (SIN FACEBOOK ABAJO) ==================== -->
     <footer class="border-t border-nexus-cyan/20 bg-nexus-dark/90 mt-12">
         <div class="max-w-5xl mx-auto px-4 py-8 flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
             <div class="space-y-1">
@@ -430,10 +433,6 @@
                 </p>
             </div>
             <div class="flex flex-wrap items-center justify-center gap-3">
-                <a href="https://www.facebook.com/share/1936JxNr1H/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer"
-                    class="text-xs text-slate-200 hover:text-nexus-cyan transition border border-nexus-cyan/40 hover:border-nexus-cyan bg-nexus-card/80 px-3 py-1.5 rounded-lg flex items-center gap-1.5">
-                    <i class="fa-brands fa-facebook text-nexus-cyan"></i> Facebook
-                </a>
                 <span class="text-[11px] text-slate-500">ID de sesión: <span id="sessionIdDisplay" class="font-mono text-slate-400">...</span></span>
                 <button onclick="openAdminModal()" class="text-xs text-slate-500 hover:text-nexus-cyan transition border border-slate-700 hover:border-nexus-cyan/50 px-3 py-1.5 rounded-lg flex items-center gap-1.5">
                     <i class="fa-solid fa-lock text-[10px]"></i> Panel Admin
@@ -580,12 +579,12 @@
         import { getDatabase, ref, push, set, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
         const packagesData = [
-            { id: 'pkg_100', diamonds: 100, bonus: 10, bsAmount: 990, tag: 'Básico' },
-            { id: 'pkg_310', diamonds: 310, bonus: 31, bsAmount: 2948, tag: 'Popular' },
-            { id: 'pkg_520', diamonds: 520, bonus: 52, bsAmount: 4972, tag: 'Recomendado' },
-            { id: 'pkg_1060', diamonds: 1060, bonus: 106, bsAmount: 9350, tag: 'Oferta' },
-            { id: 'pkg_2180', diamonds: 2180, bonus: 218, bsAmount: 18535, tag: 'Pro' },
-            { id: 'pkg_5600', diamonds: 5600, bonus: 560, bsAmount: 45100, tag: 'VIP' }
+            { id: 'pkg_100', diamonds: 100, bonus: 10, bsAmount: 990, img: 'assets/gem-100.png' },
+            { id: 'pkg_310', diamonds: 310, bonus: 31, bsAmount: 2948, img: 'assets/gem-310.png' },
+            { id: 'pkg_520', diamonds: 520, bonus: 52, bsAmount: 4972, img: 'assets/gem-520.png' },
+            { id: 'pkg_1060', diamonds: 1060, bonus: 106, bsAmount: 9350, img: 'assets/gem-1060.png' },
+            { id: 'pkg_2180', diamonds: 2180, bonus: 218, bsAmount: 18535, img: 'assets/gem-2180.png' },
+            { id: 'pkg_5600', diamonds: 5600, bonus: 560, bsAmount: 45100, img: 'assets/gem-5600.png' }
         ];
 
         const couponsData = {
@@ -647,8 +646,11 @@
                 card.className = `pkg-square w-full rounded-2xl p-3.5 sm:p-5 flex flex-col items-center justify-between text-center ${isSelected ? 'package-selected' : ''}`;
                 card.innerHTML = `
                     <span class="price-badge px-4 sm:px-6 py-1.5 rounded-full font-gamer font-black text-sm sm:text-lg tracking-wide">${formatBs(pkg.bsAmount)}</span>
-                    <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-nexus-blue/30 to-nexus-cyan/20 border border-nexus-cyan/45 flex items-center justify-center text-nexus-cyan shadow-[0_0_16px_rgba(0,210,255,0.3)]">
-                        <i class="fa-regular fa-gem text-2xl sm:text-3xl"></i>
+                    <div class="h-16 sm:h-20 flex items-center justify-center">
+                        <img src="${pkg.img}" alt="${pkg.diamonds} Diamantes"
+                            onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');"
+                            class="max-h-full w-auto object-contain drop-shadow-[0_0_12px_rgba(0,210,255,0.65)]">
+                        <i class="fa-regular fa-gem text-3xl text-nexus-cyan hidden"></i>
                     </div>
                     <div class="space-y-0.5 leading-tight">
                         <p class="font-bold text-white text-xs sm:text-sm">${pkg.diamonds} Diamantes +</p>
