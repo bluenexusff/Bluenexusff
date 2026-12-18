@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Perfil y Top Recargas | BLUE NEXUS FF</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { gamer: ['Orbitron', 'sans-serif'], sans: ['Inter', 'sans-serif'] },
+                    colors: { nexus: { dark: '#040914', card: '#081226', cyan: '#00d2ff', metal: '#1e2f4f' } }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-nexus-dark text-slate-200 min-h-screen font-sans">
+    <header class="sticky top-0 z-30 bg-nexus-dark/90 backdrop-blur border-b border-nexus-cyan/20">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+            <a href="index.html" class="font-gamer font-bold text-sm sm:text-base text-white flex items-center gap-2">
+                <i class="fa-solid fa-arrow-left text-nexus-cyan"></i>
+                BLUE NEXUS <span class="text-nexus-cyan">FF</span>
+            </a>
+            <div class="flex items-center gap-2">
+                <button type="button" id="googleBtn" onclick="loginGoogle()" class="px-3 py-2 rounded-xl bg-white text-nexus-dark text-xs font-bold">
+                    <i class="fa-brands fa-google mr-1"></i> Entrar con Google
+                </button>
+                <button type="button" id="logoutBtn" onclick="logoutGoogle()" class="hidden px-3 py-2 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold">
+                    Salir
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 py-7 space-y-6">
+        <section class="rounded-2xl bg-nexus-card border border-nexus-cyan/40 p-5 flex items-center gap-4">
+            <img id="profileAvatar" src="" alt="Avatar" class="hidden w-14 h-14 rounded-full object-cover border border-nexus-cyan">
+            <div class="min-w-0">
+                <h1 id="profileName" class="font-gamer text-lg font-bold text-white truncate">Invitado</h1>
+                <p id="profileEmail" class="text-xs text-slate-400 truncate">Inicia sesión con Google para ver tus estadísticas.</p>
+            </div>
+        </section>
+
+        <section class="grid grid-cols-3 gap-3 text-center">
+            <div class="rounded-2xl bg-nexus-card border border-nexus-cyan/30 p-4">
+                <p class="text-[11px] uppercase text-slate-400">Compras</p>
+                <p id="statPurchases" class="font-gamer text-xl font-black text-white mt-1">0</p>
+            </div>
+            <div class="rounded-2xl bg-nexus-card border border-amber-400/40 p-4">
+                <p class="text-[11px] uppercase text-amber-300">CrediBlues</p>
+                <p id="statCredits" class="font-gamer text-xl font-black text-amber-300 mt-1">0 CB</p>
+            </div>
+            <div class="rounded-2xl bg-nexus-card border border-emerald-400/30 p-4">
+                <p class="text-[11px] uppercase text-emerald-300">Total Bs</p>
+                <p id="statSpentBs" class="font-gamer text-xl font-black text-emerald-300 mt-1">0 Bs</p>
+            </div>
+        </section>
+
+        <section class="rounded-2xl bg-nexus-card border border-nexus-cyan/30 overflow-hidden">
+            <div class="px-4 py-3 border-b border-nexus-metal flex items-center justify-between">
+                <h2 class="font-gamer text-sm font-bold text-nexus-cyan">Top Recargas · Blue Nexus FF</h2>
+                <span class="text-[11px] text-slate-400">Solo pedidos aprobados</span>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left">
+                    <thead class="bg-nexus-dark/70 text-slate-400">
+                        <tr>
+                            <th class="p-3">#</th>
+                            <th class="p-3">Jugador</th>
+                            <th class="p-3 text-right">Recargas</th>
+                            <th class="p-3 text-right">Total Bs</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboardBody" class="divide-y divide-nexus-metal/60"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="rounded-2xl bg-nexus-card border border-nexus-cyan/30 p-4 space-y-2">
+            <h2 class="font-gamer text-sm font-bold text-white">Mis últimos pedidos</h2>
+            <div id="ordersList" class="space-y-2 text-xs"></div>
+        </section>
+    </main>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCBOvy-WRcUTiWOAh6kUX1QpKeEWA8hswM",
+            authDomain: "bluenexusff.firebaseapp.com",
+            databaseURL: "https://bluenexusff-default-rtdb.firebaseio.com",
+            projectId: "bluenexusff",
+            storageBucket: "bluenexusff.firebasestorage.app",
+            messagingSenderId: "347053110617",
+            appId: "1:347053110617:web:9a37f70fec57db66500848",
+            measurementId: "G-2C85178JF0"
+        };
+        const DB_ROOT = 'bluenexusff';
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+
+        let currentUid = null;
+        let currentBalance = 0;
+        let myOrders = [];
+        let leaderboardMap = {};
+
+        const escapeHtml = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+        window.loginGoogle = async () => {
+            const provider = new GoogleAuthProvider();
+            provider.setCustomParameters({ prompt: 'select_account' });
+            await signInWithPopup(auth, provider);
+        };
+        window.logoutGoogle = async () => { await signOut(auth); };
+
+        function renderStats() {
+            const approved = myOrders.filter(o => o.status === 'Aprobado + CB');
+            const totalBs = approved.reduce((acc, o) => acc + Number(o.finalPriceBs || 0), 0);
+
+            document.getElementById('statPurchases').textContent = String(approved.length);
+            document.getElementById('statCredits').textContent = `${currentBalance.toLocaleString('es-VE')} CB`;
+            document.getElementById('statSpentBs').textContent = `${Math.round(totalBs).toLocaleString('es-VE')} Bs`;
+
+            const ordersBox = document.getElementById('ordersList');
+            if (!currentUid) {
+                ordersBox.innerHTML = '<p class="text-slate-500">Inicia sesión para ver tus pedidos.</p>';
+            } else if (!myOrders.length) {
+                ordersBox.innerHTML = '<p class="text-slate-500">Aún no tienes pedidos registrados.</p>';
+            } else {
+                ordersBox.innerHTML = myOrders.slice(0, 8).map(o => `
+                    <div class="p-2.5 rounded-xl bg-nexus-dark border border-nexus-metal flex items-center justify-between gap-2">
+                        <span class="truncate text-white">${escapeHtml(o.packageName)}</span>
+                        <span class="text-nexus-cyan font-semibold shrink-0">${escapeHtml(o.status || 'Pendiente')}</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function renderLeaderboard() {
+            const rows = Object.entries(leaderboardMap || {})
+                .map(([id, item]) => ({ id, ...item }))
+                .sort((a, b) => Number(b.totalBs || 0) - Number(a.totalBs || 0) || Number(b.approvedOrders || 0) - Number(a.approvedOrders || 0))
+                .slice(0, 10);
+
+            document.getElementById('leaderboardBody').innerHTML = rows.map((r, i) => `
+                <tr class="${r.id === currentUid ? 'bg-nexus-cyan/10' : ''}">
+                    <td class="p-3 font-bold text-amber-300">${i + 1}</td>
+                    <td class="p-3 text-white">${escapeHtml(r.alias || 'Jugador')}</td>
+                    <td class="p-3 text-right text-slate-300">${Number(r.approvedOrders || 0)}</td>
+                    <td class="p-3 text-right font-semibold text-emerald-300">${Math.round(Number(r.totalBs || 0)).toLocaleString('es-VE')} Bs</td>
+                </tr>
+            `).join('') || '<tr><td colspan="4" class="p-4 text-center text-slate-500">Sin recargas aprobadas aún.</td></tr>';
+        }
+
+        onValue(ref(db, `${DB_ROOT}/leaderboard`), (snap) => {
+            leaderboardMap = snap.val() || {};
+            renderLeaderboard();
+        });
+
+        let creditOff = null, ordersOff = null;
+        onAuthStateChanged(auth, (user) => {
+            if (creditOff) creditOff();
+            if (ordersOff) ordersOff();
+            currentUid = user?.uid || null;
+            currentBalance = 0;
+            myOrders = [];
+
+            document.getElementById('googleBtn').classList.toggle('hidden', Boolean(user));
+            document.getElementById('logoutBtn').classList.toggle('hidden', !user);
+            document.getElementById('profileName').textContent = user?.displayName || 'Invitado';
+            document.getElementById('profileEmail').textContent = user?.email || 'Inicia sesión con Google para ver tus estadísticas.';
+
+            const avatar = document.getElementById('profileAvatar');
+            if (user?.photoURL) { avatar.src = user.photoURL; avatar.classList.remove('hidden'); }
+            else avatar.classList.add('hidden');
+
+            if (!currentUid) { renderStats(); renderLeaderboard(); return; }
+
+            creditOff = onValue(ref(db, `${DB_ROOT}/credits/${currentUid}`), (snap) => {
+                currentBalance = Number(snap.val()?.balance || 0);
+                renderStats();
+            });
+            ordersOff = onValue(ref(db, `${DB_ROOT}/orders`), (snap) => {
+                const raw = snap.val() || {};
+                myOrders = Object.entries(raw)
+                    .map(([id, d]) => ({ id, ...d }))
+                    .filter(o => o.sessionId === currentUid)
+                    .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+                renderStats();
+            });
+        });
+    </script>
+</body>
+</html>
