@@ -449,7 +449,7 @@
                 </button>
             </div>
 
-            <!-- Selector de Nombre Integrado (Reemplaza prompt del navegador) -->
+            <!-- Selector de Nombre Integrado -->
             <form id="clientAliasForm" class="hidden px-4 py-2.5 bg-nexus-card border-b border-nexus-cyan/30 flex items-center gap-2">
                 <input
                     type="text"
@@ -567,6 +567,46 @@
                         </button>
                     </form>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== AVISO EMERGENTE (5s + CHIBI OFICIAL) ==================== -->
+    <div id="nexusNoticeModal" class="fixed inset-0 z-[90] hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="w-full max-w-md rounded-2xl bg-nexus-card border border-nexus-cyan/70 shadow-[0_0_35px_rgba(0,210,255,0.3)] overflow-hidden">
+            <div class="px-4 py-3 bg-nexus-dark/95 border-b border-nexus-cyan/25 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <img
+                        src="assets/chibi-bluenexus.png"
+                        alt="Chibi Blue Nexus FF"
+                        class="w-14 h-14 rounded-xl object-cover border border-nexus-cyan/60 shadow-[0_0_14px_rgba(0,210,255,0.35)] shrink-0"
+                    />
+                    <div class="min-w-0">
+                        <p class="font-gamer text-xs sm:text-sm font-bold text-white truncate">Aviso · Blue Nexus FF</p>
+                        <p class="text-[11px] text-nexus-cyan truncate">Recargas manuales • Centro de Venezuela</p>
+                    </div>
+                </div>
+                <button
+                    type="button"
+                    id="closeNexusNoticeBtn"
+                    aria-label="Cerrar aviso"
+                    class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center shrink-0 transition"
+                >
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-3 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <p><strong class="text-white">• Entrega manual:</strong> las recargas son manuales y se procesan por <span class="text-nexus-cyan font-semibold">orden de llegada</span>, por lo que pueden tardar.</p>
+                <p><strong class="text-white">• Rectifica tu ID:</strong> no nos hacemos responsables por IDs mal colocados. Revisa bien antes de enviar; igual haremos lo posible por ayudarte si hubo un error.</p>
+                <p><strong class="text-white">• Cortes de luz:</strong> operamos desde un centro de Venezuela, por lo que las fallas eléctricas pueden retrasar algunas entregas. ¡Gracias por tu paciencia!</p>
+                <p class="text-emerald-300/95 font-medium pt-1">✦ Pronto vendrán nuevas actualizaciones.</p>
+                <button
+                    type="button"
+                    id="acceptNexusNoticeBtn"
+                    class="w-full mt-2 btn-cyber text-nexus-dark font-gamer font-bold text-xs sm:text-sm py-3 rounded-xl transition"
+                >
+                    Entendido
+                </button>
             </div>
         </div>
     </div>
@@ -1181,6 +1221,30 @@
             await sendMessageInternal(adminSelectedSessionId, 'admin', text);
             showToast('Respuesta enviada al cliente');
         });
+
+        // ==================== AVISO EMERGENTE (5s) ====================
+        (() => {
+            const modal = document.getElementById('nexusNoticeModal');
+            const closeBtn = document.getElementById('closeNexusNoticeBtn');
+            const acceptBtn = document.getElementById('acceptNexusNoticeBtn');
+            if (!modal) return;
+
+            const hideNotice = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            };
+
+            closeBtn?.addEventListener('click', hideNotice);
+            acceptBtn?.addEventListener('click', hideNotice);
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) hideNotice();
+            });
+
+            setTimeout(() => {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }, 5000);
+        })();
 
         // ==================== UTILIDADES ====================
         window.openChatModal = () => {
