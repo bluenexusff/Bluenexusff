@@ -714,18 +714,34 @@
             clearSubscriptions();
 
             if (isAdminAuthenticated) {
-                usersUnsub = onValue(ref(db, `${DB_ROOT}/users`), (s) => { allProfilesCache = s.val() || {}; renderAdminView(); });
-                creditsUnsub = onValue(ref(db, `${DB_ROOT}/credits`), (s) => { allCreditsCache = s.val() || {}; updateCrediBluesUI(); renderAdminView(); });
-                ordersUnsub = onValue(ref(db, `${DB_ROOT}/orders`), (s) => {
-                    const raw = s.val() || {};
-                    allOrdersCache = Object.entries(raw).map(([id, d]) => ({ id, ...d })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-                    renderAdminView();
-                });
-                messagesUnsub = onValue(ref(db, `${DB_ROOT}/messages`), (s) => {
-                    const raw = s.val() || {};
-                    allMessagesCache = Object.entries(raw).map(([id, d]) => ({ id, ...d })).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-                    renderAdminView();
-                });
+                usersUnsub = onValue(
+                    ref(db, `${DB_ROOT}/users`),
+                    (s) => { allProfilesCache = s.val() || {}; renderAdminView(); },
+                    (err) => { showToast(`Error users: ${err.code}`, true); }
+                );
+                creditsUnsub = onValue(
+                    ref(db, `${DB_ROOT}/credits`),
+                    (s) => { allCreditsCache = s.val() || {}; updateCrediBluesUI(); renderAdminView(); },
+                    (err) => { showToast(`Error leyendo CB: ${err.code}`, true); }
+                );
+                ordersUnsub = onValue(
+                    ref(db, `${DB_ROOT}/orders`),
+                    (s) => {
+                        const raw = s.val() || {};
+                        allOrdersCache = Object.entries(raw).map(([id, d]) => ({ id, ...d })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                        renderAdminView();
+                    },
+                    (err) => { showToast(`Error orders: ${err.code}`, true); }
+                );
+                messagesUnsub = onValue(
+                    ref(db, `${DB_ROOT}/messages`),
+                    (s) => {
+                        const raw = s.val() || {};
+                        allMessagesCache = Object.entries(raw).map(([id, d]) => ({ id, ...d })).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+                        renderAdminView();
+                    },
+                    (err) => { showToast(`Error messages: ${err.code}`, true); }
+                );
                 return;
             }
 
@@ -738,10 +754,14 @@
                 return;
             }
 
-            creditsUnsub = onValue(ref(db, `${DB_ROOT}/credits/${userId}`), (s) => {
-                allCreditsCache[userId] = s.val() || { balance: 0 };
-                updateCrediBluesUI();
-            });
+            creditsUnsub = onValue(
+                ref(db, `${DB_ROOT}/credits/${userId}`),
+                (s) => {
+                    allCreditsCache[userId] = s.val() || { balance: 0 };
+                    updateCrediBluesUI();
+                },
+                (err) => { showToast(`Error tu saldo CB: ${err.code}`, true); }
+            );
             ordersUnsub = onValue(ref(db, `${DB_ROOT}/orders`), (s) => {
                 const raw = s.val() || {};
                 allOrdersCache = Object.entries(raw).map(([id, d]) => ({ id, ...d })).filter(o => o.sessionId === userId).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
@@ -1141,11 +1161,19 @@
             }
         }
 
-        window.selectAdminSession = (sid) => {
+        window.selectAdminSession = async (sid) => {
             if (!isAdminAuthenticated) return;
             adminSelectedSessionId = sid;
             document.getElementById('adminReplyInput').disabled = false;
             document.getElementById('adminReplyBtn').disabled = false;
+
+            try {
+                const snap = await get(ref(db, `${DB_ROOT}/credits/${sid}`));
+                allCreditsCache[sid] = snap.val() || { balance: 0 };
+                updateCrediBluesUI();
+            } catch (err) {
+                showToast(`No se pudo leer saldo de ${sid.slice(0, 6)}: ${err?.code || 'error'}`, true);
+            }
 
             const latestOrder = getLatestPendingPurchase(sid) || allOrdersCache.find(o => o.sessionId === sid && Number(o.rewardCrediBlues || 0) > 0);
             const matchedPkg = detectPackageFromOrder(latestOrder);
