@@ -717,12 +717,12 @@
                 usersUnsub = onValue(
                     ref(db, `${DB_ROOT}/users`),
                     (s) => { allProfilesCache = s.val() || {}; renderAdminView(); },
-                    (err) => { showToast(`Error users: ${err.code}`, true); }
+                    (err) => { console.warn('Admin users read:', err?.code); }
                 );
                 creditsUnsub = onValue(
                     ref(db, `${DB_ROOT}/credits`),
                     (s) => { allCreditsCache = s.val() || {}; updateCrediBluesUI(); renderAdminView(); },
-                    (err) => { showToast(`Error leyendo CB: ${err.code}`, true); }
+                    (err) => { console.warn('Admin credits read:', err?.code); }
                 );
                 ordersUnsub = onValue(
                     ref(db, `${DB_ROOT}/orders`),
@@ -731,7 +731,7 @@
                         allOrdersCache = Object.entries(raw).map(([id, d]) => ({ id, ...d })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
                         renderAdminView();
                     },
-                    (err) => { showToast(`Error orders: ${err.code}`, true); }
+                    (err) => { console.warn('Admin orders read:', err?.code); }
                 );
                 messagesUnsub = onValue(
                     ref(db, `${DB_ROOT}/messages`),
@@ -740,7 +740,7 @@
                         allMessagesCache = Object.entries(raw).map(([id, d]) => ({ id, ...d })).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
                         renderAdminView();
                     },
-                    (err) => { showToast(`Error messages: ${err.code}`, true); }
+                    (err) => { console.warn('Admin messages read:', err?.code); }
                 );
                 return;
             }
@@ -1172,7 +1172,7 @@
                 allCreditsCache[sid] = snap.val() || { balance: 0 };
                 updateCrediBluesUI();
             } catch (err) {
-                showToast(`No se pudo leer saldo de ${sid.slice(0, 6)}: ${err?.code || 'error'}`, true);
+                console.warn('Admin session credit read:', err?.code);
             }
 
             const latestOrder = getLatestPendingPurchase(sid) || allOrdersCache.find(o => o.sessionId === sid && Number(o.rewardCrediBlues || 0) > 0);
@@ -1210,7 +1210,23 @@
 
         window.openChatModal = () => { const m = document.getElementById('chatModal'); m.classList.remove('hidden'); m.classList.add('flex'); updateAuthAndProfileUI(); };
         window.closeChatModal = () => { const m = document.getElementById('chatModal'); m.classList.add('hidden'); m.classList.remove('flex'); };
-        window.openAdminModal = () => { const m = document.getElementById('adminModal'); m.classList.remove('hidden'); m.classList.add('flex'); setAdminLocked(!isAdminAuthenticated); if (isAdminAuthenticated) renderAdminView(); };
+        window.openAdminModal = async () => {
+            const m = document.getElementById('adminModal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+            setAdminLocked(!isAdminAuthenticated);
+            if (isAdminAuthenticated) {
+                if (adminSelectedSessionId && db) {
+                    try {
+                        const snap = await get(ref(db, `${DB_ROOT}/credits/${adminSelectedSessionId}`));
+                        allCreditsCache[adminSelectedSessionId] = snap.val() || { balance: 0 };
+                    } catch (err) {
+                        console.warn('Admin modal credit refresh:', err?.code);
+                    }
+                }
+                renderAdminView();
+            }
+        };
         window.closeAdminModal = () => { const m = document.getElementById('adminModal'); m.classList.add('hidden'); m.classList.remove('flex'); };
         window.copyText = (txt, msg) => { navigator.clipboard?.writeText(txt); showToast(msg); };
         function showToast(msg, err = false) { const t = document.getElementById('toast'); document.getElementById('toastMsg').textContent = msg; document.getElementById('toastIcon').className = err ? 'fa-solid fa-circle-exclamation text-rose-400' : 'fa-solid fa-circle-check text-nexus-cyan'; t.classList.remove('hidden'); t.classList.add('flex'); setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 2800); }
