@@ -151,9 +151,7 @@
         <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-nexus-blue/30 to-nexus-cyan/20 border border-nexus-cyan/50 flex items-center justify-center shadow-[0_0_15px_rgba(0,210,255,0.3)] shrink-0">
-                    <svg class="w-6 h-6 text-nexus-cyan drop-shadow-[0_0_8px_#00d2ff]" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M12 2L2 9l10 13 10-13L12 2zm0 2.6L18.2 9H5.8L12 4.6zM4.7 10.5h14.6L12 19.4 4.7 10.5z"/>
-                    </svg>
+                    <i class="fa-regular fa-gem text-xl text-nexus-cyan drop-shadow-[0_0_8px_#00d2ff]"></i>
                 </div>
                 <div>
                     <p class="font-gamer font-bold text-sm sm:text-base tracking-wider text-white leading-none">
@@ -178,7 +176,7 @@
     <!-- ==================== MAIN CONTENT ==================== -->
     <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-7 sm:py-10 space-y-10">
 
-        <!-- Hero Banner con Emblema Alado (misma esencia cyan/azul) -->
+        <!-- Hero Banner con Emblema Alado -->
         <section class="text-center space-y-3">
             <div class="max-w-xl mx-auto">
                 <svg class="w-full h-auto drop-shadow-[0_0_20px_rgba(0,210,255,0.45)]" viewBox="0 0 640 160" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -194,16 +192,11 @@
                             <stop offset="100%" stop-color="#040914"/>
                         </linearGradient>
                     </defs>
-                    <!-- Ala izquierda -->
                     <path d="M175 76 L38 35 L95 75 L24 68 L82 100 L48 116 L182 105 Z" fill="url(#wingNexus)" opacity="0.9"/>
-                    <!-- Ala derecha -->
                     <path d="M465 76 L602 35 L545 75 L616 68 L558 100 L592 116 L458 105 Z" fill="url(#wingNexus)" opacity="0.9"/>
-                    <!-- Marco central -->
                     <path d="M148 46 L492 46 L518 84 L488 120 L152 120 L122 84 Z" fill="url(#plateNexus)" stroke="#00d2ff" stroke-width="3"/>
-                    <!-- Escudo superior -->
                     <path d="M320 4 L365 24 L351 62 L320 80 L289 62 L275 24 Z" fill="url(#plateNexus)" stroke="#00d2ff" stroke-width="2.5"/>
                     <polygon points="320,16 343,34 320,64 297,34" fill="#00d2ff"/>
-                    <!-- Sub-barra -->
                     <path d="M202 120 L438 120 L424 148 L216 148 Z" fill="#040914" stroke="#00d2ff" stroke-width="2"/>
                     <text x="320" y="96" text-anchor="middle" fill="#ffffff" font-family="Orbitron, sans-serif" font-weight="900" font-size="36" letter-spacing="3">BLUE NEXUS FF</text>
                     <text x="320" y="140" text-anchor="middle" fill="#00d2ff" font-family="Orbitron, sans-serif" font-weight="700" font-size="13" letter-spacing="4">RECARGAS AL INSTANTE</text>
@@ -470,18 +463,12 @@
                         </p>
                     </div>
                 </div>
-                <button onclick="closeChatModal()" class="w-8 h-8 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
+                <button onclick="closeChatModal()" class="w-8 h-8 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
             </div>
 
             <div id="clientAliasBar" class="px-4 py-2 bg-nexus-dark/80 border-b border-nexus-metal flex items-center justify-between gap-2 text-xs">
-                <span class="text-slate-400 truncate">
-                    Cliente: <strong id="clientAliasLabel" class="text-nexus-cyan">Sin nombre</strong>
-                </span>
-                <button type="button" onclick="openAliasBox()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 shrink-0 transition">
-                    Cambiar nombre
-                </button>
+                <span class="text-slate-400 truncate">Cliente: <strong id="clientAliasLabel" class="text-nexus-cyan">Sin nombre</strong></span>
+                <button type="button" onclick="openAliasBox()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 shrink-0 transition">Cambiar nombre</button>
             </div>
 
             <form id="clientAliasForm" class="hidden px-4 py-2.5 bg-nexus-card border-b border-nexus-cyan/30 flex items-center gap-2">
@@ -504,9 +491,7 @@
             <form id="chatForm" class="p-3 bg-nexus-dark border-t border-nexus-cyan/30 flex items-center gap-2">
                 <input type="text" id="chatInput" placeholder="Escribe tu mensaje o referencia de pago..." autocomplete="off"
                     class="flex-1 px-4 py-2.5 rounded-xl bg-nexus-card border border-nexus-metal focus:border-nexus-cyan text-sm text-white placeholder-slate-500 outline-none transition">
-                <button type="submit" class="btn-cyber text-nexus-dark px-4 py-2.5 rounded-xl font-bold shrink-0">
-                    <i class="fa-solid fa-paper-plane"></i>
-                </button>
+                <button type="submit" class="btn-cyber text-nexus-dark px-4 py-2.5 rounded-xl font-bold shrink-0"><i class="fa-solid fa-paper-plane"></i></button>
             </form>
         </div>
     </div>
@@ -569,16 +554,20 @@
                         <i id="nexusChibiFallback" class="fa-regular fa-gem text-2xl text-nexus-cyan hidden"></i>
                     </div>
                     <div class="min-w-0">
-                        <p class="font-gamer text-xs sm:text-sm font-bold text-white truncate">Aviso · Blue Nexus FF</p>
-                        <p class="text-[11px] text-nexus-cyan truncate">Recargas manuales • Centro de Venezuela</p>
+                        <p class="font-gamer text-xs sm:text-sm font-bold text-white truncate">Aviso Importante · Blue Nexus FF</p>
+                        <p class="text-[11px] text-nexus-cyan truncate">Centro de recargas • Venezuela</p>
                     </div>
                 </div>
                 <button type="button" id="closeNexusNoticeBtn" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-200 flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <div class="p-5 space-y-3 text-xs sm:text-sm text-slate-200 leading-relaxed">
-                <p><strong class="text-white">• Entrega manual:</strong> por <span class="text-nexus-cyan font-semibold">orden de llegada</span>.</p>
-                <p><strong class="text-white">• Rectifica tu ID:</strong> revisa bien antes de enviar.</p>
-                <p><strong class="text-white">• Cortes de luz:</strong> pueden retrasar algunas entregas.</p>
+            <div class="p-5 space-y-2.5 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <p><strong class="text-white">• Cortes de luz:</strong> Somos un centro de recargas en Venezuela; por fallas eléctricas o cortes de luz, las entregas pueden demorar un poco más de lo habitual.</p>
+                <p><strong class="text-white">• Orden de llegada:</strong> Trabajamos con un equipo reducido, por lo que procesamos las recargas por orden de llegada y no podemos movilizarnos tan rápido.</p>
+                <p><strong class="text-white">• Revisa tu ID:</strong> Si colocas un ID equivocado y la recarga se completa, no nos hacemos responsables (salvo que el sistema marque error, en cuyo caso te avisaremos). Rectifica bien antes de enviar.</p>
+                <p><strong class="text-white">• ¿Quieres unirte?</strong> Buscamos apoyo para el equipo: escríbenos por nuestro
+                    <a href="https://www.facebook.com/share/1936JxNr1H/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" class="text-nexus-cyan underline font-semibold hover:text-white">Facebook</a>.
+                </p>
+                <p class="text-emerald-300/95 font-medium pt-1">¡Gracias por tu paciencia y comprensión! Disfruta tu recarga.</p>
                 <button type="button" id="acceptNexusNoticeBtn" class="w-full mt-2 btn-cyber text-nexus-dark font-gamer font-bold text-xs sm:text-sm py-3 rounded-xl">Entendido</button>
             </div>
         </div>
@@ -591,12 +580,12 @@
         import { getDatabase, ref, push, set, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
         const packagesData = [
-            { id: 'pkg_100', diamonds: 100, bonus: 10, bsAmount: 990, tier: 1 },
-            { id: 'pkg_310', diamonds: 310, bonus: 31, bsAmount: 2948, tier: 2 },
-            { id: 'pkg_520', diamonds: 520, bonus: 52, bsAmount: 4972, tier: 3 },
-            { id: 'pkg_1060', diamonds: 1060, bonus: 106, bsAmount: 9350, tier: 4 },
-            { id: 'pkg_2180', diamonds: 2180, bonus: 218, bsAmount: 18535, tier: 5 },
-            { id: 'pkg_5600', diamonds: 5600, bonus: 560, bsAmount: 45100, tier: 6 }
+            { id: 'pkg_100', diamonds: 100, bonus: 10, bsAmount: 990, tag: 'Básico' },
+            { id: 'pkg_310', diamonds: 310, bonus: 31, bsAmount: 2948, tag: 'Popular' },
+            { id: 'pkg_520', diamonds: 520, bonus: 52, bsAmount: 4972, tag: 'Recomendado' },
+            { id: 'pkg_1060', diamonds: 1060, bonus: 106, bsAmount: 9350, tag: 'Oferta' },
+            { id: 'pkg_2180', diamonds: 2180, bonus: 218, bsAmount: 18535, tag: 'Pro' },
+            { id: 'pkg_5600', diamonds: 5600, bonus: 560, bsAmount: 45100, tag: 'VIP' }
         ];
 
         const couponsData = {
@@ -647,20 +636,6 @@
             return { base, discount, final: Math.max(0, base - discount), couponCode: code };
         }
 
-        function renderDiamondIcon(tier) {
-            const count = Math.min(tier, 5);
-            const cluster = tier >= 4 ? `<polygon points="18,44 34,28 50,44 34,62" fill="#0066ff" opacity="0.85"/><polygon points="50,44 66,28 82,44 66,62" fill="#009dff" opacity="0.9"/>` : '';
-            const spire = tier === 6 ? `<polygon points="50,6 62,26 50,54 38,26" fill="#9ef0ff"/>` : '';
-            return `
-                <svg viewBox="0 0 100 68" class="w-16 h-11 sm:w-20 sm:h-14 mx-auto drop-shadow-[0_0_12px_rgba(0,210,255,0.65)]">
-                    ${cluster}
-                    ${spire}
-                    <polygon points="50,12 73,29 50,60 27,29" fill="#00d2ff"/>
-                    <polygon points="50,12 62,29 50,60 38,29" fill="#dffaff"/>
-                </svg>
-            `;
-        }
-
         function renderPackages() {
             const grid = document.getElementById('packagesGrid');
             grid.innerHTML = '';
@@ -672,7 +647,9 @@
                 card.className = `pkg-square w-full rounded-2xl p-3.5 sm:p-5 flex flex-col items-center justify-between text-center ${isSelected ? 'package-selected' : ''}`;
                 card.innerHTML = `
                     <span class="price-badge px-4 sm:px-6 py-1.5 rounded-full font-gamer font-black text-sm sm:text-lg tracking-wide">${formatBs(pkg.bsAmount)}</span>
-                    ${renderDiamondIcon(pkg.tier)}
+                    <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-nexus-blue/30 to-nexus-cyan/20 border border-nexus-cyan/45 flex items-center justify-center text-nexus-cyan shadow-[0_0_16px_rgba(0,210,255,0.3)]">
+                        <i class="fa-regular fa-gem text-2xl sm:text-3xl"></i>
+                    </div>
                     <div class="space-y-0.5 leading-tight">
                         <p class="font-bold text-white text-xs sm:text-sm">${pkg.diamonds} Diamantes +</p>
                         <p class="font-semibold text-nexus-cyan text-xs sm:text-sm">${pkg.bonus} Bono Express</p>
