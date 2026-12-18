@@ -106,19 +106,29 @@
             </div>
 
             <div class="flex items-center gap-2 shrink-0">
-                <div class="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-xl bg-nexus-card border border-amber-400/40 text-amber-300 text-xs font-bold">
-                    <i class="fa-solid fa-coins"></i>
-                    <span id="headerCrediBlues">0 CB</span>
-                </div>
+                <button type="button" id="googleLoginBtn" onclick="signInWithGoogleAccount()"
+                    class="px-3 py-2.5 rounded-xl bg-white text-nexus-dark hover:bg-slate-100 text-xs font-bold flex items-center gap-1.5 transition shrink-0">
+                    <i class="fa-brands fa-google"></i>
+                    <span class="hidden sm:inline">Entrar con Google</span>
+                    <span class="sm:hidden">Google</span>
+                </button>
+
+                <button type="button" id="profileBtn" onclick="openProfileModal()"
+                    class="hidden items-center gap-2 px-3 py-2 rounded-xl bg-nexus-card border border-amber-400/50 hover:border-amber-300 text-xs text-white transition shrink-0">
+                    <img id="headerAvatar" src="" alt="Perfil" class="hidden w-6 h-6 rounded-full object-cover border border-nexus-cyan/60">
+                    <i id="headerAvatarFallback" class="fa-solid fa-user-check text-nexus-cyan"></i>
+                    <span id="headerProfileName" class="max-w-[90px] truncate font-semibold">Perfil</span>
+                    <span id="headerCrediBlues" class="text-amber-300 font-gamer font-bold">0 CB</span>
+                </button>
+
                 <a href="https://www.facebook.com/share/1936JxNr1H/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer"
                     class="px-3 py-2.5 rounded-xl bg-nexus-card border border-nexus-cyan/45 hover:border-nexus-cyan text-xs sm:text-sm font-semibold text-white flex items-center gap-1.5 transition">
                     <i class="fa-brands fa-facebook text-nexus-cyan"></i>
-                    <span class="hidden sm:inline">Facebook</span>
+                    <span class="hidden md:inline">Facebook</span>
                 </a>
-                <button type="button" onclick="openChatModal()" class="btn-cyber text-nexus-dark font-gamer font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl flex items-center gap-2">
-                    <i class="fa-solid fa-comments text-base"></i>
-                    <span class="hidden sm:inline">Abrir Chat</span>
-                    <span class="sm:hidden">Chat</span>
+                <button type="button" onclick="openChatModal()" class="btn-cyber text-nexus-dark font-gamer font-bold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl flex items-center gap-1.5">
+                    <i class="fa-solid fa-comments"></i>
+                    <span class="hidden sm:inline">Chat</span>
                 </button>
             </div>
         </div>
@@ -154,10 +164,10 @@
         <section class="rounded-2xl bg-gradient-to-r from-amber-500/15 via-nexus-card to-nexus-cyan/15 border border-amber-400/45 p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div class="space-y-1">
                 <p class="font-gamer text-xs sm:text-sm font-bold text-amber-300 flex items-center gap-2">
-                    <i class="fa-solid fa-vault"></i> Bóveda CrediBlues (Recompensas por Recarga)
+                    <i class="fa-solid fa-vault"></i> Bóveda CrediBlues (Vinculada a Google)
                 </p>
                 <p class="text-xs text-slate-300">
-                    Mientras más recargas, mayor bono de <strong>CrediBlues</strong> ganas. Canjea tus puntos por recargas gratis desde <strong>1,200 CB</strong>.
+                    Inicia sesión con Google para mantener un solo perfil, acumular <strong>CrediBlues</strong> en cada recarga y canjear gratis desde <strong>1,200 CB</strong>.
                 </p>
             </div>
             <div class="flex items-center gap-3 shrink-0">
@@ -292,11 +302,43 @@
         <div class="max-w-5xl mx-auto px-4 py-8 flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
             <p class="text-xs text-slate-400"><strong>Blue Nexus FF</strong> es una tienda independiente y no está afiliada a Garena.</p>
             <div class="flex items-center gap-3">
-                <span class="text-[11px] text-slate-500">Sesión: <span id="sessionIdDisplay" class="font-mono text-slate-400">...</span></span>
+                <span class="text-[11px] text-slate-500">Cuenta: <span id="sessionIdDisplay" class="font-mono text-slate-400">Invitado</span></span>
                 <button type="button" onclick="openAdminModal()" class="text-xs text-slate-400 hover:text-nexus-cyan border border-slate-700 px-3 py-1.5 rounded-lg">Panel Admin</button>
             </div>
         </div>
     </footer>
+
+    <!-- MODAL PERFIL DEL CLIENTE -->
+    <div id="profileModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="w-full max-w-md rounded-2xl bg-nexus-card border border-nexus-cyan/60 p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <h4 class="font-gamer font-bold text-sm text-white">Perfil del Cliente</h4>
+                <button type="button" onclick="closeProfileModal()" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-200"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="flex items-center gap-3 p-3 rounded-xl bg-nexus-dark border border-nexus-metal">
+                <img id="profileAvatar" src="" alt="Avatar" class="hidden w-12 h-12 rounded-full object-cover border border-nexus-cyan">
+                <div class="min-w-0">
+                    <p id="profileName" class="font-bold text-white text-sm truncate">Invitado</p>
+                    <p id="profileEmail" class="text-xs text-slate-400 truncate">Sin cuenta de Google</p>
+                    <p id="profileUid" class="text-[10px] font-mono text-slate-500 truncate"></p>
+                </div>
+            </div>
+            <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-400/40 flex items-center justify-between">
+                <div>
+                    <p class="text-[11px] uppercase text-amber-300 font-semibold">Saldo CrediBlues</p>
+                    <p id="profileCrediBlues" class="font-gamer font-black text-xl text-amber-300">0 CB</p>
+                </div>
+                <button type="button" onclick="closeProfileModal(); openRedeemModal();" class="px-3.5 py-2 rounded-lg bg-amber-400 text-nexus-dark font-bold text-xs">Canjear</button>
+            </div>
+            <div class="space-y-1.5">
+                <p class="text-xs font-bold uppercase text-nexus-cyan">Mis últimos pedidos</p>
+                <div id="profileOrdersList" class="max-h-40 overflow-y-auto custom-scroll space-y-1.5 text-xs"></div>
+            </div>
+            <button type="button" onclick="signOutGoogleAccount()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">
+                Cerrar sesión de Google
+            </button>
+        </div>
+    </div>
 
     <!-- MODAL CANJE CREDI-BLUES -->
     <div id="redeemModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
@@ -307,7 +349,7 @@
             </div>
             <p class="text-xs text-slate-300">Saldo disponible: <strong id="modalCrediBlues" class="text-amber-300">0 CB</strong></p>
             <div id="redeemOptions" class="space-y-2.5"></div>
-            <p class="text-[11px] text-slate-400">Tu solicitud llega al chat para que el admin verifique y descuente tus CrediBlues.</p>
+            <p class="text-[11px] text-slate-400">Tu solicitud queda vinculada a tu cuenta de Google para que el admin verifique y descuente tus CrediBlues.</p>
         </div>
     </div>
 
@@ -319,13 +361,9 @@
                 <button type="button" onclick="closeChatModal()" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-300"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="px-4 py-2 bg-nexus-dark/80 border-b border-nexus-metal flex items-center justify-between text-xs">
-                <span class="text-slate-400">Cliente: <strong id="clientAliasLabel" class="text-nexus-cyan">Sin nombre</strong></span>
-                <button type="button" onclick="openAliasBox()" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200">Cambiar nombre</button>
+                <span class="text-slate-400 truncate">Cliente: <strong id="clientAliasLabel" class="text-nexus-cyan">Invitado</strong></span>
+                <button type="button" onclick="signInWithGoogleAccount()" class="px-2.5 py-1 rounded-lg bg-nexus-cyan/20 text-nexus-cyan font-semibold shrink-0">Cuenta Google</button>
             </div>
-            <form id="clientAliasForm" class="hidden px-4 py-2.5 bg-nexus-card border-b border-nexus-cyan/30 gap-2">
-                <input type="text" id="clientAliasInput" maxlength="24" placeholder="Tu apodo" class="flex-1 px-3 py-1.5 rounded-lg bg-nexus-dark border border-nexus-metal text-xs text-white outline-none">
-                <button type="submit" class="px-3 py-1.5 rounded-lg bg-nexus-cyan text-nexus-dark font-bold text-xs">Guardar</button>
-            </form>
             <div id="chatMessages" class="flex-1 p-4 overflow-y-auto custom-scroll space-y-3"></div>
             <form id="chatForm" class="p-3 bg-nexus-dark border-t border-nexus-cyan/30 flex gap-2">
                 <input type="text" id="chatInput" placeholder="Escribe tu mensaje..." autocomplete="off" class="flex-1 px-4 py-2.5 rounded-xl bg-nexus-card border border-nexus-metal text-sm text-white outline-none">
@@ -353,7 +391,7 @@
             <div id="adminContent" class="hidden flex-1 grid-cols-1 md:grid-cols-12 min-h-0">
                 <div class="md:col-span-5 border-r border-nexus-cyan/20 flex flex-col min-h-0">
                     <div class="p-3 border-b border-nexus-metal flex justify-between text-xs text-nexus-cyan font-bold">
-                        <span>Conversaciones</span><span id="adminCount">0</span>
+                        <span>Clientes / Conversaciones</span><span id="adminCount">0</span>
                     </div>
                     <div id="adminConversationsList" class="flex-1 overflow-y-auto custom-scroll p-2 space-y-2"></div>
                 </div>
@@ -398,10 +436,17 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getAuth,
+            GoogleAuthProvider,
+            signInWithPopup,
+            signInWithRedirect,
+            signInWithEmailAndPassword,
+            signOut,
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getDatabase, ref, push, set, get, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
-        // CrediBlues escalonados (a mayor recarga, mejor bono)
         const packagesData = [
             { id: 'pkg_100', diamonds: 100, bonus: 10, bsAmount: 990, crediBlues: 100, img: 'assets/gem-100.png' },
             { id: 'pkg_310', diamonds: 310, bonus: 31, bsAmount: 2948, crediBlues: 330, img: 'assets/gem-310.png' },
@@ -436,27 +481,54 @@
 
         const ADMIN_EMAIL = "arayjosu00@gmail.com";
         const DB_ROOT = 'bluenexusff';
-        const ALIAS_STORAGE_KEY = 'bluenexus_client_alias';
 
         let selectedPackage = packagesData[0], appliedCouponCode = null, pendingOrder = null;
-        let app, db, auth, userId = null, isAdminAuthenticated = false;
-        let clientAlias = (localStorage.getItem(ALIAS_STORAGE_KEY) || '').trim();
-        let isFirebaseActive = false, localMessages = [], adminSelectedSessionId = null;
-        let allMessagesCache = [], allOrdersCache = [], allProfilesCache = {}, allCreditsCache = {}, welcomeSent = false;
-        let clientCreditsUnsub = null;
+        let app, db, auth, currentUser = null, userId = null, isAdminAuthenticated = false;
+        let isFirebaseActive = false, adminSelectedSessionId = null;
+        let allMessagesCache = [], allOrdersCache = [], allProfilesCache = {}, allCreditsCache = {};
+        let creditsUnsub = null, messagesUnsub = null, ordersUnsub = null, usersUnsub = null;
 
         const formatBs = (n) => `${Math.max(0, Math.round(n))} Bs`;
-        const getUserCrediBlues = (uid = userId) => Number(allCreditsCache?.[uid]?.balance || 0);
+        const getUserCrediBlues = (uid = userId) => uid ? Number(allCreditsCache?.[uid]?.balance || 0) : 0;
+
+        function updateAuthAndProfileUI() {
+            const isGoogleClient = Boolean(currentUser && !currentUser.isAnonymous && !isAdminAuthenticated);
+            const googleBtn = document.getElementById('googleLoginBtn');
+            const profileBtn = document.getElementById('profileBtn');
+
+            googleBtn?.classList.toggle('hidden', isGoogleClient || isAdminAuthenticated);
+            profileBtn?.classList.toggle('hidden', !isGoogleClient);
+            profileBtn?.classList.toggle('flex', isGoogleClient);
+
+            const displayName = isAdminAuthenticated
+                ? 'Admin'
+                : (currentUser?.displayName || allProfilesCache?.[userId]?.alias || 'Invitado');
+
+            document.getElementById('clientAliasLabel').textContent = displayName;
+            document.getElementById('headerProfileName').textContent = displayName;
+            document.getElementById('sessionIdDisplay').textContent = userId ? userId.slice(0, 8) : 'Invitado';
+
+            const avatar = document.getElementById('headerAvatar');
+            const fallback = document.getElementById('headerAvatarFallback');
+            if (currentUser?.photoURL) {
+                avatar.src = currentUser.photoURL;
+                avatar.classList.remove('hidden');
+                fallback?.classList.add('hidden');
+            } else {
+                avatar?.classList.add('hidden');
+                fallback?.classList.remove('hidden');
+            }
+
+            updateCrediBluesUI();
+        }
 
         function updateCrediBluesUI() {
             const bal = getUserCrediBlues();
             const text = `${bal.toLocaleString('es-VE')} CB`;
-            const headerEl = document.getElementById('headerCrediBlues');
-            const walletEl = document.getElementById('walletCrediBlues');
-            const modalEl = document.getElementById('modalCrediBlues');
-            if (headerEl) headerEl.textContent = text;
-            if (walletEl) walletEl.textContent = text;
-            if (modalEl) modalEl.textContent = text;
+            ['headerCrediBlues', 'walletCrediBlues', 'modalCrediBlues', 'profileCrediBlues'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = text;
+            });
         }
 
         function computePricing(pkg, code) {
@@ -509,16 +581,40 @@
         };
         window.clearCoupon = () => { appliedCouponCode = null; document.getElementById('couponInput').value = ''; document.getElementById('clearCouponBtn').classList.add('hidden'); updateSelectedPreview(); };
 
-        function updateAliasUI() { document.getElementById('clientAliasLabel').textContent = clientAlias || 'Sin nombre'; }
-        async function saveClientAlias(newAlias) {
-            const clean = String(newAlias || '').trim().slice(0, 24);
-            if (!clean) return false;
-            clientAlias = clean; localStorage.setItem(ALIAS_STORAGE_KEY, clean); updateAliasUI();
-            if (isFirebaseActive && userId) { try { await set(ref(db, `${DB_ROOT}/users/${userId}`), { alias: clean, updatedAt: Date.now() }); } catch {} }
-            return true;
+        window.signInWithGoogleAccount = async () => {
+            if (!auth) { showToast('Firebase Auth no está listo.', true); return; }
+            const provider = new GoogleAuthProvider();
+            provider.setCustomParameters({ prompt: 'select_account' });
+            try {
+                await signInWithPopup(auth, provider);
+                showToast('Sesión iniciada con Google');
+            } catch (err) {
+                if (err?.code === 'auth/popup-blocked' || err?.code === 'auth/operation-not-supported-in-this-environment') {
+                    await signInWithRedirect(auth, provider);
+                } else {
+                    showToast(`No se pudo iniciar sesión: ${err?.code || 'error'}`, true);
+                }
+            }
+        };
+
+        window.signOutGoogleAccount = async () => {
+            if (!auth) return;
+            await signOut(auth);
+            closeProfileModal();
+            showToast('Sesión cerrada');
+        };
+
+        async function syncGoogleProfileToDb(user) {
+            if (!isFirebaseActive || !db || !user || user.isAnonymous) return;
+            const profile = {
+                alias: user.displayName || (user.email ? user.email.split('@')[0] : 'Cliente'),
+                email: user.email || '',
+                photoURL: user.photoURL || '',
+                provider: 'google',
+                updatedAt: Date.now()
+            };
+            try { await set(ref(db, `${DB_ROOT}/users/${user.uid}`), profile); } catch (err) { console.error('Profile sync:', err); }
         }
-        window.openAliasBox = () => { const f = document.getElementById('clientAliasForm'); f.classList.remove('hidden'); f.classList.add('flex'); document.getElementById('clientAliasInput').value = clientAlias; };
-        document.getElementById('clientAliasForm').addEventListener('submit', async (e) => { e.preventDefault(); if (await saveClientAlias(document.getElementById('clientAliasInput').value)) { e.target.classList.add('hidden'); e.target.classList.remove('flex'); showToast('Nombre guardado'); } });
 
         function setAdminLocked(locked) {
             document.getElementById('adminLoginGate').classList.toggle('hidden', !locked);
@@ -531,111 +627,123 @@
             e.preventDefault();
             try {
                 const cred = await signInWithEmailAndPassword(auth, document.getElementById('adminEmailInput').value.trim().toLowerCase(), document.getElementById('adminPasswordInput').value);
-                if ((cred.user.email || '').toLowerCase() !== ADMIN_EMAIL) { await signOut(auth); document.getElementById('adminAuthError').textContent = 'Sin permisos.'; }
+                if ((cred.user.email || '').toLowerCase() !== ADMIN_EMAIL) {
+                    await signOut(auth);
+                    document.getElementById('adminAuthError').textContent = 'Sin permisos.';
+                }
             } catch { document.getElementById('adminAuthError').textContent = 'Credenciales inválidas.'; }
         });
 
-        document.getElementById('adminLogoutBtn').addEventListener('click', async () => { await signOut(auth); const cred = await signInAnonymously(auth).catch(() => null); if (cred?.user) userId = cred.user.uid; });
+        document.getElementById('adminLogoutBtn').addEventListener('click', async () => { await signOut(auth); });
 
-        function bindCreditsListener() {
+        function clearSubscriptions() {
+            [creditsUnsub, messagesUnsub, ordersUnsub, usersUnsub].forEach(fn => { if (typeof fn === 'function') fn(); });
+            creditsUnsub = messagesUnsub = ordersUnsub = usersUnsub = null;
+        }
+
+        function subscribeToRealtimeData() {
             if (!isFirebaseActive || !db) return;
-            if (typeof clientCreditsUnsub === 'function') {
-                clientCreditsUnsub();
-                clientCreditsUnsub = null;
-            }
+            clearSubscriptions();
+
             if (isAdminAuthenticated) {
-                clientCreditsUnsub = onValue(
-                    ref(db, `${DB_ROOT}/credits`),
-                    (s) => {
-                        allCreditsCache = s.val() || {};
-                        updateCrediBluesUI();
-                        renderAdminView();
-                    },
-                    (err) => console.error('Admin credits listener:', err)
-                );
-            } else if (userId) {
-                clientCreditsUnsub = onValue(
-                    ref(db, `${DB_ROOT}/credits/${userId}`),
-                    (s) => {
-                        allCreditsCache[userId] = s.val() || { balance: 0 };
-                        updateCrediBluesUI();
-                    },
-                    (err) => console.error('Client credits listener:', err)
-                );
+                usersUnsub = onValue(ref(db, `${DB_ROOT}/users`), (s) => { allProfilesCache = s.val() || {}; renderAdminView(); });
+                creditsUnsub = onValue(ref(db, `${DB_ROOT}/credits`), (s) => { allCreditsCache = s.val() || {}; updateCrediBluesUI(); renderAdminView(); });
+                ordersUnsub = onValue(ref(db, `${DB_ROOT}/orders`), (s) => {
+                    const raw = s.val() || {};
+                    allOrdersCache = Object.entries(raw).map(([id, d]) => ({ id, ...d })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    renderAdminView();
+                });
+                messagesUnsub = onValue(ref(db, `${DB_ROOT}/messages`), (s) => {
+                    const raw = s.val() || {};
+                    allMessagesCache = Object.entries(raw).map(([id, d]) => ({ id, ...d })).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+                    renderAdminView();
+                });
+                return;
             }
+
+            if (!userId) {
+                allCreditsCache = {};
+                allMessagesCache = [];
+                allOrdersCache = [];
+                renderClientMessages([]);
+                updateCrediBluesUI();
+                return;
+            }
+
+            creditsUnsub = onValue(ref(db, `${DB_ROOT}/credits/${userId}`), (s) => {
+                allCreditsCache[userId] = s.val() || { balance: 0 };
+                updateCrediBluesUI();
+            });
+            ordersUnsub = onValue(ref(db, `${DB_ROOT}/orders`), (s) => {
+                const raw = s.val() || {};
+                allOrdersCache = Object.entries(raw).map(([id, d]) => ({ id, ...d })).filter(o => o.sessionId === userId).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                renderProfileOrders();
+            });
+            messagesUnsub = onValue(ref(db, `${DB_ROOT}/messages`), (s) => {
+                const raw = s.val() || {};
+                allMessagesCache = Object.entries(raw).map(([id, d]) => ({ id, ...d })).filter(m => m.sessionId === userId).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+                renderClientMessages(allMessagesCache);
+            });
         }
 
         async function initFirebase() {
             try {
-                app = initializeApp(firebaseConfig); db = getDatabase(app); auth = getAuth(app); isFirebaseActive = true;
+                app = initializeApp(firebaseConfig);
+                db = getDatabase(app);
+                auth = getAuth(app);
+                isFirebaseActive = true;
+
                 onAuthStateChanged(auth, async (user) => {
+                    currentUser = user || null;
                     if (!user) {
+                        userId = null;
                         isAdminAuthenticated = false;
                         setAdminLocked(true);
-                        const cred = await signInAnonymously(auth).catch(() => null);
-                        if (cred?.user) userId = cred.user.uid;
-                        bindCreditsListener();
+                        clearSubscriptions();
+                        updateAuthAndProfileUI();
                         return;
                     }
+                    userId = user.uid;
                     isAdminAuthenticated = Boolean(!user.isAnonymous && (user.email || '').toLowerCase() === ADMIN_EMAIL);
                     setAdminLocked(!isAdminAuthenticated);
-                    if (user.isAnonymous) {
-                        userId = user.uid;
-                        document.getElementById('sessionIdDisplay').textContent = userId.slice(0, 8);
-                        if (clientAlias) saveClientAlias(clientAlias);
-                    }
-                    bindCreditsListener();
-                    updateCrediBluesUI();
+                    if (!user.isAnonymous && !isAdminAuthenticated) await syncGoogleProfileToDb(user);
+                    updateAuthAndProfileUI();
+                    subscribeToRealtimeData();
                     if (isAdminAuthenticated) renderAdminView();
                 });
-                const cred = await signInAnonymously(auth);
-                userId = cred.user.uid;
-                document.getElementById('sessionIdDisplay').textContent = userId.slice(0, 8);
-                if (clientAlias) saveClientAlias(clientAlias);
-                subscribeToRealtimeData();
-            } catch {
-                userId = 'local_' + Math.random().toString(36).slice(2, 8);
-                document.getElementById('sessionIdDisplay').textContent = userId;
-                addLocalSystemWelcome();
+            } catch (err) {
+                console.error('Firebase init:', err);
             }
         }
 
-        function subscribeToRealtimeData() {
-            onValue(ref(db, `${DB_ROOT}/users`), (s) => { allProfilesCache = s.val() || {}; if (isAdminAuthenticated) renderAdminView(); });
-            onValue(ref(db, `${DB_ROOT}/messages`), (s) => {
-                const raw = s.val() || {};
-                allMessagesCache = Object.entries(raw).map(([id, d]) => ({ id, ...d })).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-                const myMsgs = allMessagesCache.filter(m => m.sessionId === userId);
-                renderClientMessages(myMsgs);
-                if (isAdminAuthenticated) renderAdminView();
-                if (!myMsgs.length && !welcomeSent) { welcomeSent = true; sendMessageInternal(userId, 'bot', '¡Hola! Bienvenido a BLUE NEXUS FF. Gana CrediBlues en cada recarga.'); }
-            });
-            onValue(ref(db, `${DB_ROOT}/orders`), (s) => {
-                const raw = s.val() || {};
-                allOrdersCache = Object.entries(raw).map(([id, d]) => ({ id, ...d })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-                if (isAdminAuthenticated) renderAdminView();
-            });
-            bindCreditsListener();
+        function ensureGoogleSignedIn() {
+            if (currentUser && !currentUser.isAnonymous) return true;
+            showToast('Inicia sesión con Google para vincular tu perfil y CrediBlues.', true);
+            signInWithGoogleAccount();
+            return false;
         }
 
-        function addLocalSystemWelcome() { localMessages.push({ sessionId: userId, sender: 'bot', text: '¡Hola! Bienvenido a BLUE NEXUS FF.', createdAt: Date.now() }); renderClientMessages(localMessages); }
-
         async function sendMessageInternal(sessionId, sender, text) {
-            const payload = { sessionId, alias: sender === 'client' ? (clientAlias || 'Cliente') : null, sender, text, createdAt: Date.now() };
-            if (isFirebaseActive && db) await push(ref(db, `${DB_ROOT}/messages`), payload);
-            else { localMessages.push(payload); renderClientMessages(localMessages.filter(m => m.sessionId === userId)); }
+            const alias = sender === 'client'
+                ? (currentUser?.displayName || currentUser?.email || 'Cliente Google')
+                : null;
+            const payload = { sessionId, alias, sender, text, createdAt: Date.now() };
+            await push(ref(db, `${DB_ROOT}/messages`), payload);
         }
 
         document.getElementById('orderForm').addEventListener('submit', (e) => {
             e.preventDefault();
+            if (!ensureGoogleSignedIn()) return;
             const pId = document.getElementById('playerId').value.replace(/\D/g, '');
             const cId = document.getElementById('confirmPlayerId').value.replace(/\D/g, '');
             const nick = document.getElementById('playerNick').value.trim() || 'No indicado';
             const pricing = computePricing(selectedPackage, appliedCouponCode);
             if (!pId || pId !== cId) { showToast('Verifica que ambos IDs coincidan.', true); return; }
-            if (!clientAlias && nick !== 'No indicado') saveClientAlias(nick);
             pendingOrder = {
-                sessionId: userId, alias: clientAlias || nick, packageName: `${selectedPackage.diamonds} + ${selectedPackage.bonus} Bono Express`,
+                sessionId: userId,
+                alias: currentUser?.displayName || nick,
+                email: currentUser?.email || '',
+                packageName: `${selectedPackage.diamonds} + ${selectedPackage.bonus} Bono Express`,
                 basePriceBs: pricing.base, discountBs: pricing.discount, finalPriceBs: pricing.final,
                 rewardCrediBlues: selectedPackage.crediBlues, couponCode: pricing.couponCode || 'Ninguno',
                 playerId: pId, playerNick: nick, paymentMethod: 'Pago Móvil (Bs)', status: 'Pendiente', createdAt: Date.now()
@@ -647,6 +755,7 @@
         });
 
         window.submitPaymentToChat = async () => {
+            if (!ensureGoogleSignedIn()) return;
             const btn = document.getElementById('submitPaymentBtn');
             const pId = (document.getElementById('playerId')?.value || '').replace(/\D/g, '');
             const cId = (document.getElementById('confirmPlayerId')?.value || '').replace(/\D/g, '');
@@ -654,10 +763,12 @@
             const refCode = (document.getElementById('paymentRef')?.value || '').trim() || 'Pendiente';
             const pricing = computePricing(selectedPackage, appliedCouponCode);
             if (!pId || pId !== cId) { showToast('Verifica ambos IDs.', true); return; }
-            if (!clientAlias && nick !== 'No indicado') await saveClientAlias(nick);
-            const activeSid = userId || pendingOrder?.sessionId || ('local_' + Date.now());
+
             const order = {
-                ...(pendingOrder || {}), sessionId: activeSid, alias: clientAlias || nick,
+                ...(pendingOrder || {}),
+                sessionId: userId,
+                alias: currentUser?.displayName || nick,
+                email: currentUser?.email || '',
                 packageName: `${selectedPackage.diamonds} + ${selectedPackage.bonus} Bono Express`,
                 basePriceBs: pricing.base, discountBs: pricing.discount, finalPriceBs: pricing.final,
                 rewardCrediBlues: selectedPackage.crediBlues, couponCode: pricing.couponCode || 'Ninguno',
@@ -665,26 +776,21 @@
             };
             if (btn) btn.disabled = true;
             try {
-                if (isFirebaseActive && db) await push(ref(db, `${DB_ROOT}/orders`), order);
-                await sendMessageInternal(activeSid, 'client', `🚀 NUEVO PEDIDO\n• Cliente: ${order.alias}\n• Paquete: ${order.packageName}\n• Total: ${formatBs(order.finalPriceBs)}\n• Premio: +${order.rewardCrediBlues} CrediBlues\n• ID FF: ${order.playerId}\n• Ref: ${order.reference}`);
+                await push(ref(db, `${DB_ROOT}/orders`), order);
+                await sendMessageInternal(userId, 'client', `🚀 NUEVO PEDIDO\n• Cliente: ${order.alias}\n• Correo: ${order.email}\n• Paquete: ${order.packageName}\n• Total: ${formatBs(order.finalPriceBs)}\n• Premio: +${order.rewardCrediBlues} CrediBlues\n• ID FF: ${order.playerId}\n• Ref: ${order.reference}`);
                 openChatModal(); showToast('¡Pedido enviado al chat!');
-            } catch { openChatModal(); showToast('Error al guardar en la nube.', true); }
+            } catch { showToast('Error al guardar en la nube.', true); }
             finally { if (btn) btn.disabled = false; }
         };
 
         window.openRedeemModal = async () => {
-            if (isFirebaseActive && db && userId) {
-                try {
-                    const snap = await get(ref(db, `${DB_ROOT}/credits/${userId}`));
-                    allCreditsCache[userId] = snap.val() || { balance: 0 };
-                    updateCrediBluesUI();
-                } catch (err) {
-                    console.error('Error leyendo CrediBlues:', err);
-                }
-            }
+            if (!ensureGoogleSignedIn()) return;
+            try {
+                const snap = await get(ref(db, `${DB_ROOT}/credits/${userId}`));
+                allCreditsCache[userId] = snap.val() || { balance: 0 };
+                updateCrediBluesUI();
+            } catch (err) { console.error(err); }
             const bal = getUserCrediBlues();
-            const pId = (document.getElementById('playerId')?.value || '').replace(/\D/g, '');
-            document.getElementById('modalCrediBlues').textContent = `${bal.toLocaleString('es-VE')} CB`;
             document.getElementById('redeemOptions').innerHTML = redeemCatalog.map(item => {
                 const ok = bal >= item.cost;
                 return `<div class="p-3 rounded-xl bg-nexus-dark border ${ok ? 'border-amber-400/50' : 'border-slate-800 opacity-60'} flex items-center justify-between gap-2">
@@ -693,73 +799,50 @@
                 </div>`;
             }).join('');
             const m = document.getElementById('redeemModal'); m.classList.remove('hidden'); m.classList.add('flex');
-            if (!pId) showToast('Tip: escribe tu ID de Free Fire antes de canjear.', true);
         };
         window.closeRedeemModal = () => { const m = document.getElementById('redeemModal'); m.classList.add('hidden'); m.classList.remove('flex'); };
 
         window.redeemCredits = async (id) => {
+            if (!ensureGoogleSignedIn()) return;
             const item = redeemCatalog.find(r => r.id === id);
             const pId = (document.getElementById('playerId')?.value || '').replace(/\D/g, '');
-            if (!item || !userId || !isFirebaseActive) return;
-            if (!/^\d+$/.test(pId)) { showToast('Ingresa tu ID de Free Fire primero.', true); return; }
-            const current = getUserCrediBlues(userId);
-            if (current < item.cost) { showToast('Saldo insuficiente.', true); return; }
+            if (!item || !/^\d+$/.test(pId)) { showToast('Ingresa tu ID de Free Fire primero.', true); return; }
+            if (getUserCrediBlues(userId) < item.cost) { showToast('Saldo insuficiente.', true); return; }
             try {
                 await push(ref(db, `${DB_ROOT}/orders`), {
-                    sessionId: userId, alias: clientAlias || 'Cliente', packageName: item.label,
-                    basePriceBs: 0, discountBs: 0, finalPriceBs: 0, spentCrediBlues: item.cost,
+                    sessionId: userId, alias: currentUser?.displayName || 'Cliente', email: currentUser?.email || '',
+                    packageName: item.label, basePriceBs: 0, discountBs: 0, finalPriceBs: 0, spentCrediBlues: item.cost,
                     playerId: pId, paymentMethod: 'Canje CrediBlues (Gratis)', status: 'Canje Pendiente', createdAt: Date.now()
                 });
-                await sendMessageInternal(userId, 'client', `🪙 SOLICITUD DE CANJE CREDI-BLUES\n• Paquete: ${item.label}\n• Costo: -${item.cost} CB\n• ID FF: ${pId}`);
-                closeRedeemModal(); openChatModal(); showToast('¡Solicitud de canje enviada al chat!');
-            } catch (err) {
-                console.error('Error al solicitar canje:', err);
-                showToast('No se pudo enviar el canje.', true);
-            }
+                await sendMessageInternal(userId, 'client', `🪙 SOLICITUD DE CANJE CREDI-BLUES\n• Cliente: ${currentUser?.displayName || currentUser?.email}\n• Paquete: ${item.label}\n• Costo: -${item.cost} CB\n• ID FF: ${pId}`);
+                closeRedeemModal(); openChatModal(); showToast('¡Solicitud de canje enviada!');
+            } catch { showToast('No se pudo enviar el canje.', true); }
         };
 
         window.awardSelectedSessionCredits = async () => {
-            if (!isAdminAuthenticated || !adminSelectedSessionId) {
-                showToast('Selecciona una conversación como admin.', true);
-                return;
-            }
-            if (!isFirebaseActive || !db) {
-                showToast('Firebase no está activo.', true);
-                return;
-            }
+            if (!isAdminAuthenticated || !adminSelectedSessionId || !db) return;
             const sid = adminSelectedSessionId;
-            const ord = allOrdersCache.find(o => o.sessionId === sid && Number(o.rewardCrediBlues || 0) > 0)
-                || allOrdersCache.find(o => o.sessionId === sid);
-            const pkgMatch = packagesData.find(p =>
-                ord?.packageName && ord.packageName.startsWith(`${p.diamonds} +`)
-            );
+            const ord = allOrdersCache.find(o => o.sessionId === sid && Number(o.rewardCrediBlues || 0) > 0) || allOrdersCache.find(o => o.sessionId === sid);
+            const pkgMatch = packagesData.find(p => ord?.packageName && ord.packageName.startsWith(`${p.diamonds} +`));
             const reward = Number(ord?.rewardCrediBlues || pkgMatch?.crediBlues || 100);
             try {
                 const creditRef = ref(db, `${DB_ROOT}/credits/${sid}`);
                 const snap = await get(creditRef);
-                const current = Number(snap.val()?.balance || 0);
-                const next = current + reward;
+                const next = Number(snap.val()?.balance || 0) + reward;
                 await set(creditRef, { balance: next, updatedAt: Date.now() });
-                if (ord?.id) {
-                    await set(ref(db, `${DB_ROOT}/orders/${ord.id}/status`), 'Aprobado + CB');
-                }
-                await sendMessageInternal(
-                    sid,
-                    'admin',
-                    `🎉 ¡Recarga aprobada! Se acreditaron +${reward} CrediBlues a tu bóveda (Saldo: ${next} CB).`
-                );
+                if (ord?.id) await set(ref(db, `${DB_ROOT}/orders/${ord.id}/status`), 'Aprobado + CB');
+                await sendMessageInternal(sid, 'admin', `🎉 ¡Recarga aprobada! Se acreditaron +${reward} CrediBlues a tu bóveda (Saldo: ${next} CB).`);
                 allCreditsCache[sid] = { ...(allCreditsCache[sid] || {}), balance: next, updatedAt: Date.now() };
-                updateCrediBluesUI();
                 renderAdminView();
-                showToast(`+${reward} CB acreditados a ${sid.slice(0, 6)}`);
+                showToast(`+${reward} CB acreditados`);
             } catch (err) {
-                console.error('Error acreditando CrediBlues:', err);
-                showToast(`Error al acreditar CB: ${err?.code || err?.message || 'permisos'}`, true);
+                showToast(`Error al acreditar CB: ${err?.code || 'permisos'}`, true);
             }
         };
 
         document.getElementById('chatForm').addEventListener('submit', async (e) => {
             e.preventDefault();
+            if (!ensureGoogleSignedIn()) return;
             const inp = document.getElementById('chatInput'); const t = inp.value.trim(); if (!t) return;
             inp.value = ''; await sendMessageInternal(userId, 'client', t);
         });
@@ -770,8 +853,15 @@
             box.scrollTop = box.scrollHeight;
         }
 
+        function renderProfileOrders() {
+            const box = document.getElementById('profileOrdersList');
+            if (!box) return;
+            if (!allOrdersCache.length) { box.innerHTML = '<p class="text-slate-500">Aún no tienes pedidos.</p>'; return; }
+            box.innerHTML = allOrdersCache.slice(0, 6).map(o => `<div class="p-2 rounded-lg bg-nexus-dark border border-nexus-metal flex justify-between gap-2"><span class="truncate text-white">${escapeHtml(o.packageName)}</span><span class="text-nexus-cyan shrink-0">${escapeHtml(o.status || 'Pendiente')}</span></div>`).join('');
+        }
+
         function getSessionName(sid, ord, sMsgs) {
-            return allProfilesCache?.[sid]?.alias || [...sMsgs].reverse().find(m => m.sender === 'client' && m.alias && m.alias !== 'Cliente')?.alias || (ord?.alias && ord.alias !== 'Cliente' ? ord.alias : null) || `Cliente ${sid.slice(0, 6)}`;
+            return allProfilesCache?.[sid]?.alias || ord?.alias || ord?.email || [...sMsgs].reverse().find(m => m.sender === 'client' && m.alias)?.alias || `Usuario ${sid.slice(0, 6)}`;
         }
 
         function renderAdminView() {
@@ -782,8 +872,10 @@
                 const ord = allOrdersCache.find(o => o.sessionId === sid);
                 const sMsgs = allMessagesCache.filter(m => m.sessionId === sid);
                 const bal = Number(allCreditsCache?.[sid]?.balance || 0);
+                const email = allProfilesCache?.[sid]?.email || ord?.email || '';
                 return `<button type="button" onclick="selectAdminSession('${sid}')" class="w-full text-left p-3 rounded-xl border ${adminSelectedSessionId === sid ? 'border-nexus-cyan bg-nexus-cyan/15' : 'border-nexus-metal bg-nexus-card/80'}">
                     <div class="flex justify-between gap-2"><p class="text-xs font-bold text-nexus-cyan truncate">${escapeHtml(getSessionName(sid, ord, sMsgs))}</p><span class="text-[10px] text-amber-300 font-bold">${bal} CB</span></div>
+                    ${email ? `<p class="text-[10px] text-slate-400 truncate">${escapeHtml(email)}</p>` : ''}
                     ${ord ? `<p class="text-xs text-white mt-0.5">FF ${escapeHtml(ord.playerId)} • ${formatBs(ord.finalPriceBs)}</p>` : ''}
                 </button>`;
             }).join('');
@@ -800,6 +892,19 @@
         window.selectAdminSession = (sid) => { if (!isAdminAuthenticated) return; adminSelectedSessionId = sid; document.getElementById('adminReplyInput').disabled = false; document.getElementById('adminReplyBtn').disabled = false; renderAdminView(); };
         document.getElementById('adminReplyForm').addEventListener('submit', async (e) => { e.preventDefault(); if (!isAdminAuthenticated || !adminSelectedSessionId) return; const inp = document.getElementById('adminReplyInput'); const t = inp.value.trim(); if (!t) return; inp.value = ''; await sendMessageInternal(adminSelectedSessionId, 'admin', t); });
 
+        window.openProfileModal = () => {
+            if (!ensureGoogleSignedIn()) return;
+            document.getElementById('profileName').textContent = currentUser?.displayName || 'Cliente Google';
+            document.getElementById('profileEmail').textContent = currentUser?.email || '';
+            document.getElementById('profileUid').textContent = `UID: ${userId || ''}`;
+            const img = document.getElementById('profileAvatar');
+            if (currentUser?.photoURL) { img.src = currentUser.photoURL; img.classList.remove('hidden'); } else img.classList.add('hidden');
+            updateCrediBluesUI();
+            renderProfileOrders();
+            const m = document.getElementById('profileModal'); m.classList.remove('hidden'); m.classList.add('flex');
+        };
+        window.closeProfileModal = () => { const m = document.getElementById('profileModal'); m.classList.add('hidden'); m.classList.remove('flex'); };
+
         (() => {
             const modal = document.getElementById('nexusNoticeModal');
             const hide = () => { modal.classList.add('hidden'); modal.classList.remove('flex'); };
@@ -808,7 +913,7 @@
             setTimeout(() => { modal.classList.remove('hidden'); modal.classList.add('flex'); }, 1000);
         })();
 
-        window.openChatModal = () => { const m = document.getElementById('chatModal'); m.classList.remove('hidden'); m.classList.add('flex'); updateAliasUI(); updateCrediBluesUI(); };
+        window.openChatModal = () => { const m = document.getElementById('chatModal'); m.classList.remove('hidden'); m.classList.add('flex'); updateAuthAndProfileUI(); };
         window.closeChatModal = () => { const m = document.getElementById('chatModal'); m.classList.add('hidden'); m.classList.remove('flex'); };
         window.openAdminModal = () => { const m = document.getElementById('adminModal'); m.classList.remove('hidden'); m.classList.add('flex'); setAdminLocked(!isAdminAuthenticated); if (isAdminAuthenticated) renderAdminView(); };
         window.closeAdminModal = () => { const m = document.getElementById('adminModal'); m.classList.add('hidden'); m.classList.remove('flex'); };
@@ -823,7 +928,7 @@
             addEventListener('resize', resize); resize(); draw();
         }
 
-        updateAliasUI(); renderPackages(); updateCrediBluesUI(); initStars(); initFirebase();
+        renderPackages(); updateAuthAndProfileUI(); initStars(); initFirebase();
     </script>
 </body>
 </html>
